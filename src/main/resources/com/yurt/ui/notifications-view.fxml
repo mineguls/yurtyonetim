@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Ortak: Bildirimler görünümü (öğrenci ve personel) -->
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.yurt.ui.NotificationsController" spacing="12">
+
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="Bildirimler" styleClass="section-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Yenile" onAction="#onRefresh"/>
+        <Button fx:id="markAllButton" text="Tümünü Okundu İşaretle" onAction="#onMarkAllRead"/>
+    </HBox>
+
+    <Label text="Okunmamış bildirimler vurgulu görünür; okundu yapmak için bildirime tıklayın." styleClass="muted"/>
+
+    <ListView fx:id="notificationList" VBox.vgrow="ALWAYS">
+        <placeholder><Label text="Bildiriminiz yok."/></placeholder>
+    </ListView>
+</VBox>

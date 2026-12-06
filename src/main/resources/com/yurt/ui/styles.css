@@ -1,0 +1,261 @@
+/* Yurt Yönetim Sistemi - ortak stiller */
+
+.root {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 13px;
+}
+
+/* --- Giriş ekranı --- */
+.login-root {
+    -fx-background-color: linear-gradient(to bottom right, #1e3a5f, #2e6da4);
+}
+
+.login-card {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 18, 0, 0, 4);
+}
+
+.title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1e3a5f;
+}
+
+.subtitle {
+    -fx-text-fill: #6b7280;
+}
+
+.field-label {
+    -fx-font-weight: bold;
+    -fx-text-fill: #374151;
+}
+
+.error-label {
+    -fx-text-fill: #b91c1c;
+}
+
+.primary-button {
+    -fx-background-color: #2e6da4;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16;
+    -fx-cursor: hand;
+}
+
+.primary-button:hover {
+    -fx-background-color: #1e3a5f;
+}
+
+/* --- Ana ekranlar --- */
+.top-bar {
+    -fx-background-color: #1e3a5f;
+}
+
+.top-title {
+    -fx-text-fill: white;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.top-info {
+    -fx-text-fill: #cbd5e1;
+}
+
+.side-menu {
+    -fx-background-color: #f3f4f6;
+    -fx-border-color: transparent #e5e7eb transparent transparent;
+}
+
+.menu-header {
+    -fx-text-fill: #6b7280;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.placeholder {
+    -fx-text-fill: #9ca3af;
+    -fx-font-size: 15px;
+}
+
+/* --- Menü --- */
+.menu-button {
+    -fx-background-color: transparent;
+    -fx-alignment: center-left;
+    -fx-padding: 8 12;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+    -fx-text-fill: #1f2937;
+}
+
+.menu-button:hover {
+    -fx-background-color: #e5e7eb;
+}
+
+.menu-button:selected {
+    -fx-background-color: #2e6da4;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+/* --- İçerik görünümleri --- */
+.section-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1e3a5f;
+}
+
+.muted {
+    -fx-text-fill: #6b7280;
+}
+
+.danger-button {
+    -fx-background-color: #b91c1c;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16;
+    -fx-cursor: hand;
+}
+
+.danger-button:hover {
+    -fx-background-color: #7f1d1d;
+}
+
+/* Tablo satırları: dolu oda ve kullanım dışı oda */
+.table-row-cell.row-full {
+    -fx-background-color: #fee2e2;
+}
+
+.table-row-cell.row-inactive {
+    -fx-background-color: #e5e7eb;
+}
+
+.table-row-cell.row-full .text,
+.table-row-cell.row-inactive .text {
+    -fx-fill: #374151;
+}
+
+.table-row-cell.row-full:selected,
+.table-row-cell.row-inactive:selected {
+    -fx-background-color: #2e6da4;
+}
+
+.table-row-cell.row-full:selected .text,
+.table-row-cell.row-inactive:selected .text {
+    -fx-fill: white;
+}
+
+/* Öğrenci paneli bilgi kartı */
+.info-card {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: #e5e7eb;
+    -fx-border-radius: 8;
+    -fx-padding: 20;
+}
+
+.info-card-value {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1e3a5f;
+}
+
+/* --- İzin talepleri --- */
+.success-button {
+    -fx-background-color: #15803d;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16;
+    -fx-cursor: hand;
+}
+
+.success-button:hover {
+    -fx-background-color: #166534;
+}
+
+.table-cell.status-pending   { -fx-text-fill: #b45309; -fx-font-weight: bold; }
+.table-cell.status-approved  { -fx-text-fill: #15803d; -fx-font-weight: bold; }
+.table-cell.status-rejected  { -fx-text-fill: #b91c1c; -fx-font-weight: bold; }
+.table-cell.status-cancelled { -fx-text-fill: #6b7280; }
+
+/* Seçim rengi yalnızca tablo odaktayken koyu mavi olduğundan beyaz yazı sadece o durumda */
+.table-view:focused .table-row-cell:selected .table-cell.status-pending,
+.table-view:focused .table-row-cell:selected .table-cell.status-approved,
+.table-view:focused .table-row-cell:selected .table-cell.status-rejected,
+.table-view:focused .table-row-cell:selected .table-cell.status-cancelled {
+    -fx-text-fill: white;
+}
+
+/* --- Bildirimler --- */
+.notification-title {
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2937;
+}
+
+.list-cell.notification-unread {
+    -fx-background-color: #eff6ff;
+    -fx-border-color: transparent transparent transparent #2e6da4;
+    -fx-border-width: 0 0 0 4;
+}
+
+.list-cell.notification-unread .notification-title {
+    -fx-text-fill: #1e3a5f;
+}
+
+.list-cell:selected .notification-title,
+.list-cell:selected .label {
+    -fx-text-fill: white;
+}
+
+/* --- Genel Bakış (dashboard) --- */
+.dashboard-scroll,
+.dashboard-scroll > .viewport {
+    -fx-background-color: transparent;
+    /* Not: -fx-background saydam yapılmaz; Modena yazı rengini bu değerden hesaplar (saydam = beyaz yazı) */
+}
+
+.tile-label {
+    -fx-text-fill: #4b5563;
+    -fx-font-weight: bold;
+}
+
+/* Tek öne çıkan sayı (hero figür): aynı yazı ailesi, büyük boy */
+.hero-value {
+    -fx-font-size: 52px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2937;
+}
+
+.tile-value {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2937;
+}
+
+.stat-tile {
+    -fx-spacing: 2;
+}
+
+/* Doluluk çubuğu: dolgu seviyeyi taşır, iz aynı rengin açık tonu */
+.meter-track,
+.meter-fill {
+    -fx-background-radius: 5;
+}
+
+.meter-track.meter-normal  { -fx-background-color: #dbe7f3; }
+.meter-fill.meter-normal   { -fx-background-color: #2e6da4; }
+.meter-track.meter-warning { -fx-background-color: #fbe8d0; }
+.meter-fill.meter-warning  { -fx-background-color: #c2680c; }
+.meter-track.meter-full    { -fx-background-color: #fde2e2; }
+.meter-fill.meter-full     { -fx-background-color: #b91c1c; }
+
+.severity-dot.meter-warning { -fx-fill: #c2680c; }
+.severity-dot.meter-full    { -fx-fill: #b91c1c; }
+
+.pending-row {
+    -fx-padding: 6 8;
+    -fx-background-color: #f9fafb;
+    -fx-background-radius: 6;
+    -fx-border-color: transparent transparent transparent #b45309;
+    -fx-border-width: 0 0 0 3;
+}

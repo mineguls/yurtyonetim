@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Öğrenci paneli: Odam görünümü -->
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.yurt.ui.StudentRoomController" spacing="12">
+    <Label text="Odam" styleClass="section-title"/>
+    <VBox styleClass="info-card" spacing="6" maxWidth="480">
+        <Label fx:id="roomLabel" text="Yükleniyor..." styleClass="info-card-value"/>
+        <Label fx:id="roomDetailLabel" styleClass="muted"/>
+    </VBox>
+</VBox>

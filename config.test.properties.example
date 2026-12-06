@@ -1,0 +1,12 @@
+# =====================================================================
+# Test veritabanı ayarları ("mvn test" bu dosyayı kullanır)
+# Bu dosyayı "config.test.properties" adıyla kopyalayıp şifreyi yazın.
+#
+# DİKKAT: Testler her çalıştırmada veritabanını SİLİP yeniden kurar.
+# Bu yüzden veritabanı adı "_test" ile bitmek ZORUNDADIR; aksi halde
+# testler çalışmayı reddeder (gerçek "yurt_db" verileriniz korunur).
+# Veritabanını önceden oluşturmanız gerekmez, testler kendisi kurar.
+# =====================================================================
+db.url=jdbc:mysql://localhost:3306/yurt_db_test?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Europe/Istanbul
+db.username=root
+db.password=

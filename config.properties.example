@@ -1,0 +1,6 @@
+# Bu dosyayı proje köküne "config.properties" adıyla kopyalayın ve kendi bilgilerinizi girin.
+# config.properties .gitignore'dadır; gerçek şifreler depoya gönderilmez.
+
+db.url=jdbc:mysql://localhost:3306/yurt_db?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Europe/Istanbul
+db.username=root
+db.password=sifreniz

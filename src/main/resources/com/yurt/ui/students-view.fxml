@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Personel paneli: Öğrenciler görünümü -->
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.yurt.ui.StudentsController" spacing="12">
+
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="Öğrenciler" styleClass="section-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <TextField fx:id="searchField" promptText="Ad, numara, bölüm veya e-posta ara" prefWidth="260"/>
+        <CheckBox fx:id="showInactiveCheck" text="Pasifleri göster"/>
+        <Button text="Yenile" onAction="#onRefresh"/>
+    </HBox>
+
+    <TableView fx:id="studentTable" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="noColumn" text="Öğrenci No" prefWidth="85"/>
+            <TableColumn fx:id="nameColumn" text="Ad Soyad" prefWidth="130"/>
+            <TableColumn fx:id="departmentColumn" text="Bölüm" prefWidth="150"/>
+            <TableColumn fx:id="classColumn" text="Sınıf" prefWidth="45"/>
+            <TableColumn fx:id="genderColumn" text="Cinsiyet" prefWidth="60"/>
+            <TableColumn fx:id="emailColumn" text="E-posta" prefWidth="170"/>
+            <TableColumn fx:id="roomColumn" text="Oda" prefWidth="140"/>
+            <TableColumn fx:id="statusColumn" text="Hesap" prefWidth="55"/>
+        </columns>
+        <placeholder><Label text="Gösterilecek öğrenci yok."/></placeholder>
+    </TableView>
+
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label fx:id="summaryLabel" styleClass="muted"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="toggleActiveButton" text="Pasifleştir" onAction="#onToggleActive" styleClass="danger-button"/>
+        <Button fx:id="resetPasswordButton" text="Şifre Sıfırla" onAction="#onResetPassword"/>
+        <Button fx:id="editButton" text="Düzenle" onAction="#onEdit"/>
+        <Button text="Yeni Öğrenci" onAction="#onAdd" styleClass="primary-button"/>
+    </HBox>
+</VBox>

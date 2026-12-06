@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Personel paneli: Genel Bakış (özet) -->
+<ScrollPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.yurt.ui.DashboardController"
+            fitToWidth="true" styleClass="dashboard-scroll">
+    <VBox spacing="14">
+
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Label text="Genel Bakış" styleClass="section-title"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="updatedLabel" styleClass="muted"/>
+            <Button text="Yenile" onAction="#onRefresh"/>
+        </HBox>
+
+        <!-- Üst satır: tek hero figür + gösterge kutuları -->
+        <HBox spacing="14">
+            <VBox styleClass="info-card, hero-card" spacing="4" minWidth="220">
+                <Label text="Doluluk oranı" styleClass="tile-label"/>
+                <Label fx:id="occupancyValue" text="-" styleClass="hero-value"/>
+                <Label fx:id="occupancyDetail" styleClass="muted"/>
+            </VBox>
+            <GridPane hgap="14" vgap="14" HBox.hgrow="ALWAYS">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="50"/>
+                    <ColumnConstraints percentWidth="50"/>
+                </columnConstraints>
+                <VBox styleClass="info-card, stat-tile" GridPane.rowIndex="0" GridPane.columnIndex="0">
+                    <Label text="Boş yatak" styleClass="tile-label"/>
+                    <Label fx:id="freeBedsValue" text="-" styleClass="tile-value"/>
+                    <Label text="Müsait odalarda" styleClass="muted"/>
+                </VBox>
+                <VBox styleClass="info-card, stat-tile" GridPane.rowIndex="0" GridPane.columnIndex="1">
+                    <Label text="Yerleşimsiz öğrenci" styleClass="tile-label"/>
+                    <Label fx:id="unplacedValue" text="-" styleClass="tile-value"/>
+                    <Label text="Yerleştirme bekliyor" styleClass="muted"/>
+                </VBox>
+                <VBox styleClass="info-card, stat-tile" GridPane.rowIndex="1" GridPane.columnIndex="0">
+                    <Label text="Bekleyen izin talebi" styleClass="tile-label"/>
+                    <Label fx:id="pendingValue" text="-" styleClass="tile-value"/>
+                    <Label text="Değerlendirme bekliyor" styleClass="muted"/>
+                </VBox>
+                <VBox styleClass="info-card, stat-tile" GridPane.rowIndex="1" GridPane.columnIndex="1">
+                    <Label text="Bugün izinli" styleClass="tile-label"/>
+                    <Label fx:id="onLeaveValue" text="-" styleClass="tile-value"/>
+                    <Label text="Onaylı izni bugünü kapsayan" styleClass="muted"/>
+                </VBox>
+            </GridPane>
+        </HBox>
+
+        <!-- Alt satır: bina doluluk çubukları + bekleyen izinler -->
+        <HBox spacing="14">
+            <VBox styleClass="info-card" spacing="10" HBox.hgrow="ALWAYS" prefWidth="560">
+                <Label text="Bina doluluğu" styleClass="field-label"/>
+                <VBox fx:id="meterList" spacing="12"/>
+                <Label text="Yalnızca 'Müsait' odaların yatakları sayılır. Ayrıntı için çubuğun üzerine gelin." styleClass="muted" wrapText="true"/>
+            </VBox>
+            <VBox styleClass="info-card" spacing="10" HBox.hgrow="ALWAYS" prefWidth="300" minWidth="280">
+                <HBox alignment="CENTER_LEFT">
+                    <Label text="Bekleyen izin talepleri" styleClass="field-label"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="Tümünü gör" onAction="#onShowAllLeaves"/>
+                </HBox>
+                <VBox fx:id="pendingList" spacing="8"/>
+            </VBox>
+        </HBox>
+    </VBox>
+</ScrollPane>
