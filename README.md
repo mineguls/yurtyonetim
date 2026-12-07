@@ -9,9 +9,9 @@ izin taleplerini tek bir sistem üzerinden, rol bazlı yetkilendirme ve tutarlı
 
 | Ad Soyad | Rol | GitHub |
 |---|---|---|
-| _(ad soyad yazılacak)_ | Geliştirici | [@mineguls](https://github.com/mineguls) |
+| _(Mine Gül Yektaş)_ | Geliştirici | [@mineguls](https://github.com/mineguls) |
 
-> Ekipte başka üyeler varsa her biri için bir satır ekleyin (ad soyad + GitHub profil linki).
+
 
 ## Teknolojiler
 
