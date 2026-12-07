@@ -1,6 +1,6 @@
 # Yurt Yönetim Sistemi
 
-Yazılım Mimarisi dersi kapsamında geliştirilen, öğrenci yurdu yönetimi için masaüstü uygulaması.
+Öğrenci yurdu yönetimi için masaüstü uygulaması.
 
 ## Teknolojiler
 
