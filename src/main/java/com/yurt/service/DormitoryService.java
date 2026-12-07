@@ -36,6 +36,7 @@ public class DormitoryService {
     }
 
     public List<Dormitory> getAll() {
+        Authorization.requireStaff();
         return dormitoryDao.findAll();
     }
 

@@ -8,6 +8,7 @@ import com.yurt.service.RoomService;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
+import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -20,10 +21,14 @@ import javafx.scene.control.TextField;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /** Odalar görünümünün (rooms-view.fxml) denetleyicisi. */
 public class RoomsController {
 
+    private static final Locale TR = Locale.forLanguageTag("tr");
+
+    @FXML private TextField searchField;
     @FXML private ComboBox<Dormitory> dormitoryFilter;
     @FXML private TableView<Room> roomTable;
     @FXML private TableColumn<Room, String> dormitoryColumn;
@@ -32,6 +37,7 @@ public class RoomsController {
     @FXML private TableColumn<Room, Integer> capacityColumn;
     @FXML private TableColumn<Room, String> occupancyColumn;
     @FXML private TableColumn<Room, String> statusColumn;
+    @FXML private TableColumn<Room, String> featuresColumn;
     @FXML private Label summaryLabel;
     @FXML private ComboBox<RoomStatus> statusCombo;
     @FXML private Button changeStatusButton;
@@ -40,6 +46,7 @@ public class RoomsController {
 
     private final RoomService roomService = new RoomService();
     private final DormitoryService dormitoryService = new DormitoryService();
+    private final FilteredList<Room> filtered = new FilteredList<>(FXCollections.observableArrayList());
 
     /** Filtrede "Tüm binalar" seçeneği için id'si olmayan yer tutucu. */
     private final Dormitory allDormitories = createAllOption();
@@ -53,6 +60,10 @@ public class RoomsController {
         occupancyColumn.setCellValueFactory(c ->
                 new SimpleStringProperty(c.getValue().getOccupancy() + " / " + c.getValue().getCapacity()));
         statusColumn.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getStatus().getDisplayName()));
+        featuresColumn.setCellValueFactory(c -> new SimpleStringProperty(
+                c.getValue().getFeatures() == null ? "-" : c.getValue().getFeatures()));
+        roomTable.setItems(filtered);
+        searchField.textProperty().addListener((obs, o, n) -> applyFilter());
 
         // Satır renklendirme: dolu odalar kırmızımsı, kullanım dışı odalar gri; çift tıklama: düzenle
         roomTable.setRowFactory(tv -> {
@@ -107,14 +118,23 @@ public class RoomsController {
                 ? roomTable.getSelectionModel().getSelectedItem().getId() : null;
 
         UiTasks.run(() -> roomService.getRooms(dormitoryId), rooms -> {
-            roomTable.setItems(FXCollections.observableArrayList(rooms));
-            updateSummary(rooms);
+            ((javafx.collections.ObservableList<Room>) filtered.getSource()).setAll(rooms);
+            applyFilter();
             // Yenilemeden sonra önceki seçimi koru
             if (selectedRoomId != null) {
                 rooms.stream().filter(r -> r.getId().equals(selectedRoomId)).findFirst()
                         .ifPresent(r -> roomTable.getSelectionModel().select(r));
             }
         });
+    }
+
+    /** Oda no, bina adı veya özelliklere göre metin araması (bina filtresiyle birlikte çalışır). */
+    private void applyFilter() {
+        String q = searchField.getText() == null ? "" : searchField.getText().trim().toLowerCase(TR);
+        filtered.setPredicate(r -> q.isEmpty()
+                || (r.getRoomNumber() + " " + r.getDormitoryName() + " " + (r.getFeatures() == null ? "" : r.getFeatures()))
+                        .toLowerCase(TR).contains(q));
+        updateSummary(List.copyOf(filtered));
     }
 
     @FXML
@@ -171,6 +191,8 @@ public class RoomsController {
                 isNew ? 1 : existing.getFloor()));
         Spinner<Integer> capacity = form.add("Kapasite:", FormDialog.intSpinner(RoomService.MIN_CAPACITY,
                 RoomService.MAX_CAPACITY, isNew ? 2 : existing.getCapacity()));
+        TextField features = form.add("Özellikler:", new TextField(isNew || existing.getFeatures() == null ? "" : existing.getFeatures()));
+        features.setPromptText("isteğe bağlı, örn. Balkonlu, Banyolu, Çalışma masası");
 
         Label floorInfo = new Label();
         floorInfo.getStyleClass().add("muted");
@@ -196,6 +218,7 @@ public class RoomsController {
             r.setRoomNumber(number.getText());
             r.setFloor(FormDialog.value(floor));
             r.setCapacity(FormDialog.value(capacity));
+            r.setFeatures(features.getText());
             if (isNew) roomService.create(r);
             else roomService.update(r);
         });

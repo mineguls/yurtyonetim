@@ -22,28 +22,28 @@ INSERT INTO dormitories (id, name, gender, address, floor_count) VALUES
 -- ---------------------------------------------------------------------
 -- Odalar
 -- ---------------------------------------------------------------------
-INSERT INTO rooms (id, dormitory_id, room_number, floor, capacity, status) VALUES
-    (1, 1, '101', 1, 2, 'AVAILABLE'),
-    (2, 1, '102', 1, 2, 'AVAILABLE'),
-    (3, 1, '201', 2, 4, 'AVAILABLE'),
-    (4, 2, '101', 1, 2, 'AVAILABLE'),
-    (5, 2, '102', 1, 3, 'AVAILABLE'),
-    (6, 2, '201', 2, 1, 'MAINTENANCE');
+INSERT INTO rooms (id, dormitory_id, room_number, floor, capacity, status, features) VALUES
+    (1, 1, '101', 1, 2, 'AVAILABLE',   'Banyolu, Çalışma masası'),
+    (2, 1, '102', 1, 2, 'AVAILABLE',   'Balkonlu'),
+    (3, 1, '201', 2, 4, 'AVAILABLE',   'Ortak banyo'),
+    (4, 2, '101', 1, 2, 'AVAILABLE',   'Banyolu'),
+    (5, 2, '102', 1, 3, 'AVAILABLE',   NULL),
+    (6, 2, '201', 2, 1, 'MAINTENANCE', 'Tek kişilik');
 
 -- ---------------------------------------------------------------------
 -- Kullanıcılar
 -- ---------------------------------------------------------------------
-INSERT INTO users (id, username, password_hash, role, first_name, last_name, email, phone) VALUES
+INSERT INTO users (id, username, password_hash, role, first_name, last_name, email, phone, address) VALUES
     (1, 'personel', '$2a$12$EBhwzFW/z1vVCUXtvStfKe5TIqOW8A7PMWjcwR6KjCBzuNFv9wOAu', 'STAFF',
-        'Ayşe', 'Yılmaz', 'ayse.yilmaz@yurt.edu.tr', '05551112233'),
+        'Ayşe', 'Yılmaz', 'ayse.yilmaz@yurt.edu.tr', '05551112233', NULL),
     (2, 'ogrenci1', '$2a$12$DN.qR8fiyqm0RiJo/udz8.pjF7wLkBEb424oQtvgx3o7X8vcBoyEi', 'STUDENT',
-        'Zeynep', 'Kaya', 'zeynep.kaya@ogr.edu.tr', '05321234567'),
+        'Zeynep', 'Kaya', 'zeynep.kaya@ogr.edu.tr', '05321234567', 'Atatürk Mah. Gül Sok. No:5, İzmir'),
     (3, 'ogrenci2', '$2a$12$DN.qR8fiyqm0RiJo/udz8.pjF7wLkBEb424oQtvgx3o7X8vcBoyEi', 'STUDENT',
-        'Elif', 'Demir', 'elif.demir@ogr.edu.tr', NULL),
+        'Elif', 'Demir', 'elif.demir@ogr.edu.tr', NULL, NULL),
     (4, 'ogrenci3', '$2a$12$DN.qR8fiyqm0RiJo/udz8.pjF7wLkBEb424oQtvgx3o7X8vcBoyEi', 'STUDENT',
-        'Mehmet', 'Şahin', 'mehmet.sahin@ogr.edu.tr', '05439876543'),
+        'Mehmet', 'Şahin', 'mehmet.sahin@ogr.edu.tr', '05439876543', 'Cumhuriyet Mah. No:21, Ankara'),
     (5, 'ogrenci4', '$2a$12$DN.qR8fiyqm0RiJo/udz8.pjF7wLkBEb424oQtvgx3o7X8vcBoyEi', 'STUDENT',
-        'Can', 'Öztürk', 'can.ozturk@ogr.edu.tr', NULL);
+        'Can', 'Öztürk', 'can.ozturk@ogr.edu.tr', NULL, NULL);
 
 INSERT INTO staff (user_id, employee_no, title, dormitory_id) VALUES
     (1, 'P-0001', 'Yurt Müdürü', 1);

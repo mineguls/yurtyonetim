@@ -20,8 +20,8 @@
         <Label text="Yurt Yönetim Sistemi" styleClass="title"/>
         <Label text="Devam etmek için giriş yapın" styleClass="subtitle"/>
 
-        <Label text="Kullanıcı Adı" styleClass="field-label"/>
-        <TextField fx:id="usernameField" promptText="Kullanıcı adınız" onAction="#onLogin"/>
+        <Label text="Kullanıcı Adı / E-posta / Öğrenci No" styleClass="field-label"/>
+        <TextField fx:id="usernameField" promptText="örn. ogrenci1, ad@ogr.edu.tr veya 2023001" onAction="#onLogin"/>
 
         <Label text="Şifre" styleClass="field-label"/>
         <PasswordField fx:id="passwordField" promptText="Şifreniz" onAction="#onLogin"/>

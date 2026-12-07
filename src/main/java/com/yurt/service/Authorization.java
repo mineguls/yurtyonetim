@@ -20,6 +20,15 @@ final class Authorization {
         return s;
     }
 
+    /** Oturumdaki kullanıcı personel ya da verilen kullanıcının kendisi değilse işlemi reddeder. */
+    static User requireStaffOrSelf(int userId) {
+        User user = Session.getInstance().requireUser();
+        if (!(user instanceof Staff) && user.getId() != userId) {
+            throw new BusinessRuleException("Bu bilgiye yalnızca personel veya kaydın sahibi erişebilir.");
+        }
+        return user;
+    }
+
     /** Oturumdaki kullanıcı öğrenci değilse işlemi reddeder. */
     static Student requireStudent() {
         User user = Session.getInstance().requireUser();

@@ -16,6 +16,8 @@
         <Region HBox.hgrow="ALWAYS"/>
         <Button text="Yenile" onAction="#onRefresh"/>
         <Button fx:id="markAllButton" text="Tümünü Okundu İşaretle" onAction="#onMarkAllRead"/>
+        <Button text="Okunanları Sil" onAction="#onDeleteRead"/>
+        <Button fx:id="deleteButton" text="Sil" onAction="#onDelete" styleClass="danger-button"/>
     </HBox>
 
     <Label text="Okunmamış bildirimler vurgulu görünür; okundu yapmak için bildirime tıklayın." styleClass="muted"/>

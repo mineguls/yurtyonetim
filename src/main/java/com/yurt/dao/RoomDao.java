@@ -13,7 +13,7 @@ import java.util.Optional;
 public class RoomDao extends BaseDao<Room> {
 
     private static final String SELECT_BASE = """
-            SELECT r.id, r.dormitory_id, r.room_number, r.floor, r.capacity, r.status,
+            SELECT r.id, r.dormitory_id, r.room_number, r.floor, r.capacity, r.status, r.features,
                    d.name AS dormitory_name, d.gender AS dormitory_gender,
                    (SELECT COUNT(*) FROM placements p
                      WHERE p.room_id = r.id AND p.status = 'ACTIVE') AS occupancy
@@ -49,9 +49,9 @@ public class RoomDao extends BaseDao<Room> {
     @Override
     public Room insert(Room r) {
         int id = executeInsert("""
-                INSERT INTO rooms (dormitory_id, room_number, floor, capacity, status)
-                VALUES (?, ?, ?, ?, ?)
-                """, r.getDormitoryId(), r.getRoomNumber(), r.getFloor(), r.getCapacity(), r.getStatus());
+                INSERT INTO rooms (dormitory_id, room_number, floor, capacity, status, features)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """, r.getDormitoryId(), r.getRoomNumber(), r.getFloor(), r.getCapacity(), r.getStatus(), r.getFeatures());
         r.setId(id);
         return r;
     }
@@ -59,9 +59,10 @@ public class RoomDao extends BaseDao<Room> {
     @Override
     public boolean update(Room r) {
         return executeUpdate("""
-                UPDATE rooms SET dormitory_id = ?, room_number = ?, floor = ?, capacity = ?, status = ?
+                UPDATE rooms SET dormitory_id = ?, room_number = ?, floor = ?, capacity = ?, status = ?, features = ?
                 WHERE id = ?
-                """, r.getDormitoryId(), r.getRoomNumber(), r.getFloor(), r.getCapacity(), r.getStatus(), r.getId()) > 0;
+                """, r.getDormitoryId(), r.getRoomNumber(), r.getFloor(), r.getCapacity(), r.getStatus(),
+                r.getFeatures(), r.getId()) > 0;
     }
 
     /** Binadaki en yüksek oda katı (oda yoksa 0); bina kat sayısı azaltılırken kontrol için. */
@@ -88,6 +89,7 @@ public class RoomDao extends BaseDao<Room> {
         r.setFloor(rs.getInt("floor"));
         r.setCapacity(rs.getInt("capacity"));
         r.setStatus(RoomStatus.valueOf(rs.getString("status")));
+        r.setFeatures(rs.getString("features"));
         r.setDormitoryName(rs.getString("dormitory_name"));
         r.setDormitoryGender(DormitoryGender.valueOf(rs.getString("dormitory_gender")));
         r.setOccupancy(rs.getInt("occupancy"));

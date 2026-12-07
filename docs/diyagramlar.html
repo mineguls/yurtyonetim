@@ -39,17 +39,88 @@ yazdırabilir (PDF) veya diyagramların ekran görüntüsünü alabilirsiniz.
 
 **İçindekiler**
 
-1. [Mimari genel bakış (katmanlı mimari)](#1-mimari-genel-bakış-katmanlı-mimari)
-2. [Paketler ve sorumlulukları](#2-paketler-ve-sorumlulukları)
-3. [Alan modeli - sınıf diyagramı](#3-alan-modeli---sınıf-diyagramı)
-4. [Tasarım desenleri](#4-tasarım-desenleri)
-5. [Akış (sequence) diyagramları](#5-akış-sequence-diyagramları)
-6. [Veritabanı - ER diyagramı](#6-veritabanı---er-diyagramı)
-7. [Önemli mimari kararlar](#7-önemli-mimari-kararlar)
+1. [Kullanım durumları (Use-Case diyagramı)](#1-kullanım-durumları-use-case-diyagramı)
+2. [Mimari genel bakış (katmanlı mimari)](#2-mimari-genel-bakış-katmanlı-mimari)
+3. [Paketler ve sorumlulukları](#3-paketler-ve-sorumlulukları)
+4. [Alan modeli - sınıf diyagramı](#4-alan-modeli---sınıf-diyagramı)
+5. [Tasarım desenleri](#5-tasarım-desenleri)
+6. [Akış (sequence) diyagramları](#6-akış-sequence-diyagramları)
+7. [Veritabanı - ER diyagramı](#7-veritabanı---er-diyagramı)
+8. [Önemli mimari kararlar](#8-önemli-mimari-kararlar)
 
 ---
 
-## 1. Mimari genel bakış (katmanlı mimari)
+## 1. Kullanım durumları (Use-Case diyagramı)
+
+Sistemin iki aktörü vardır: **Öğrenci** ve **Personel**. Her kullanım durumu servis katmanında rol kontrolüyle
+(`Authorization`) korunur; öğrenci hesabıyla personel işlemi yapılamaz. Kesikli oklar «include» ilişkisidir:
+ok yönündeki kullanım durumu, kaynağın bir parçası olarak her seferinde çalışır.
+
+```mermaid
+flowchart LR
+    ogr["👤 Öğrenci"]
+    per["👤 Personel"]
+
+    subgraph SYS["Yurt Yönetim Sistemi"]
+        direction TB
+        subgraph ORTAK["Ortak"]
+            uc_login(["Giriş yap&lt;br/>(kullanıcı adı / e-posta / öğrenci no)"])
+            uc_pass(["Şifre değiştir"])
+            uc_profile(["Profilini görüntüle,&lt;br/>iletişim bilgilerini güncelle"])
+            uc_notif(["Bildirimleri görüntüle / sil"])
+        end
+        subgraph OGR["Öğrenci işlemleri"]
+            uc_room(["Odasını, kapasitesini ve&lt;br/>oda arkadaşlarını görüntüle"])
+            uc_leave(["İzin talebi oluştur&lt;br/>(başlangıç, bitiş, yer, neden)"])
+            uc_myleaves(["İzin taleplerini, durumlarını&lt;br/>ve karar açıklamasını görüntüle"])
+            uc_cancel(["İzin talebini iptal et"])
+        end
+        subgraph PER["Personel işlemleri"]
+            uc_dash(["Genel bakış / doluluk bilgisi"])
+            uc_dorm(["Bina yönetimi (CRUD)"])
+            uc_rooms(["Oda yönetimi (CRUD, oda no / bina&lt;br/>ile arama, durum değiştirme)"])
+            uc_students(["Öğrenci yönetimi (kayıt, arama,&lt;br/>düzenleme, pasifleştirme, silme)"])
+            uc_detail(["Öğrenci detayı ve izin geçmişi"])
+            uc_place(["Odaya yerleştir / oda değiştir /&lt;br/>yerleşimi sonlandır"])
+            uc_review(["İzin talebini onayla / reddet&lt;br/>(isteğe bağlı açıklama)"])
+            uc_range(["Tarih aralığında izinli&lt;br/>öğrencileri listele"])
+            uc_staff(["Personel yönetimi (CRUD)"])
+        end
+        uc_rules(["Yerleştirme kurallarını denetle&lt;br/>(kapasite, cinsiyet, tek aktif oda)"])
+        uc_send(["Bildirim gönder"])
+    end
+
+    ogr --- uc_login & uc_pass & uc_profile & uc_notif
+    ogr --- uc_room & uc_leave & uc_myleaves & uc_cancel
+    per --- uc_login & uc_pass & uc_profile & uc_notif
+    per --- uc_dash & uc_dorm & uc_rooms & uc_students & uc_detail
+    per --- uc_place & uc_review & uc_range & uc_staff
+
+    uc_place -. «include» .-> uc_rules
+    uc_students -. «include» .-> uc_rules
+    uc_place -. «include» .-> uc_send
+    uc_review -. «include» .-> uc_send
+    uc_leave -. «include» .-> uc_send
+    uc_cancel -. «include» .-> uc_send
+```
+
+| Aktör | Kullanım durumu | Uygulayan servis metodu |
+|---|---|---|
+| Ortak | Giriş yap | `AuthService.login` (Strategy: `UserLookupStrategy`) |
+| Ortak | Profil / iletişim bilgisi güncelle | `ProfileService.getMyProfile`, `updateMyContact` |
+| Öğrenci | Odası ve oda arkadaşları | `PlacementService.getMyRoom` |
+| Öğrenci | İzin talebi oluştur / iptal et / listele | `LeaveRequestService.createRequest`, `cancel`, `getMyRequests` |
+| Personel | Öğrenci kaydı (isteğe bağlı oda ile) | `StudentService.create`, `createAndPlace` |
+| Personel | Öğrenci arama, detay ve izin geçmişi | `StudentService.getStudents`, `getDetail` |
+| Personel | Oda CRUD ve arama | `RoomService.create/update/delete/getRooms` |
+| Personel | Yerleştirme ve oda değiştirme | `PlacementService.placeStudent`, `transferStudent`, `endPlacement` |
+| Personel | İzin onay / ret | `LeaveRequestService.approve`, `reject` |
+| Personel | Tarih aralığında izinliler | `LeaveRequestService.getOnLeaveBetween` |
+| Personel | Personel CRUD | `StaffService.create/update/delete/setActive` |
+
+---
+
+## 2. Mimari genel bakış (katmanlı mimari)
 
 Sistem **katmanlı mimari** (layered architecture) ile tasarlanmıştır. Her katman yalnızca bir alttaki
 katmanı kullanır:
@@ -75,7 +146,7 @@ flowchart TB
 
     subgraph SVC["İş katmanı - com.yurt.service"]
         direction LR
-        svc["AuthService · DormitoryService · RoomService&lt;br/>StudentService · PlacementService&lt;br/>LeaveRequestService · NotificationService · DashboardService"]
+        svc["AuthService · ProfileService · DormitoryService · RoomService&lt;br/>StudentService · StaffService · PlacementService&lt;br/>LeaveRequestService · NotificationService · DashboardService"]
         auth["Authorization&lt;br/>(rol kontrolü)"]
     end
 
@@ -93,8 +164,8 @@ flowchart TB
         direction LR
         model["model / model.state&lt;br/>(varlıklar, State)"]
         obs["observer&lt;br/>(bildirimler)"]
-        sec["security&lt;br/>(Session, BCrypt)"]
-        fac["factory&lt;br/>(UserFactory)"]
+        sec["security&lt;br/>(Session, BCrypt,&lt;br/>giriş stratejileri)"]
+        fac["factory&lt;br/>(UserFactory, Factory Method)"]
         cfg["config&lt;br/>(DatabaseConnection)"]
     end
 
@@ -111,7 +182,7 @@ flowchart TB
 
 ---
 
-## 2. Paketler ve sorumlulukları
+## 3. Paketler ve sorumlulukları
 
 | Paket | Sorumluluk | Önemli sınıflar |
 |---|---|---|
@@ -120,15 +191,16 @@ flowchart TB
 | `com.yurt.model` | Varlık sınıfları ve sabit değer listeleri (enum) | `User`, `Student`, `Staff`, `Dormitory`, `Room`, `Placement`, `LeaveRequest`, `Notification` |
 | `com.yurt.model.state` | İzin talebi durumları (State) | `LeaveRequestState`, `PendingState`, `ApprovedState`, `RejectedState`, `CancelledState` |
 | `com.yurt.dao` | SQL sorguları, transaction yönetimi (Template Method) | `BaseDao&lt;T>`, `*Dao`, `TransactionManager` |
-| `com.yurt.service` | İş kuralları, yetki kontrolü | `*Service`, `Authorization`, `BusinessRuleException` |
-| `com.yurt.factory` | Rol bilgisine göre kullanıcı nesnesi üretimi (Factory) | `UserFactory` |
+| `com.yurt.service` | İş kuralları, yetki kontrolü | `*Service` (`StaffService`, `ProfileService` dahil), `Authorization`, `AccountRules`, `BusinessRuleException` |
+| `com.yurt.factory` | Rol bilgisine göre kullanıcı nesnesi üretimi (Factory Method) | `UserFactory` (soyut), `StudentFactory`, `StaffFactory` |
 | `com.yurt.observer` | İzin talebi olaylarının dinlenmesi (Observer) | `LeaveRequestSubject`, `LeaveRequestObserver`, `NotificationObserver`, `LoggingObserver` |
 | `com.yurt.security` | Oturum (Singleton) ve şifre hash'leme | `Session`, `PasswordHasher` |
+| `com.yurt.security.lookup` | Giriş tanımlayıcısından kullanıcı bulma (Strategy) | `UserLookupStrategy`, `UsernameLookupStrategy`, `EmailLookupStrategy`, `StudentNoLookupStrategy` |
 | `com.yurt.ui` | JavaFX ekranları ve yardımcıları | `SceneNavigator`, `HomeController`, `*Controller`, `UiTasks`, `FormDialog` |
 
 ---
 
-## 3. Alan modeli - sınıf diyagramı
+## 4. Alan modeli - sınıf diyagramı
 
 `User` soyut bir sınıftır; `Student` ve `Staff` ondan türer. Veritabanında da aynı yapı vardır: ortak alanlar
 `users` tablosunda, role özgü alanlar `students` / `staff` tablolarındadır.
@@ -146,6 +218,7 @@ classDiagram
         -String lastName
         -String email
         -String phone
+        -String address
         -boolean active
         +getRole()* Role
         +getFullName() String
@@ -175,6 +248,7 @@ classDiagram
         -int floor
         -int capacity
         -RoomStatus status
+        -String features
         -int occupancy
         +getFreeBeds() int
         +isFull() boolean
@@ -250,18 +324,57 @@ classDiagram
 
 ---
 
-## 4. Tasarım desenleri
+## 5. Tasarım desenleri
 
 | Desen | Tür | Nerede | Çözdüğü problem |
 |---|---|---|---|
 | **Singleton** | Yaratımsal | `DatabaseConnection`, `Session` | Uygulama boyunca tek bağlantı ve tek oturum bilgisi |
-| **Factory** | Yaratımsal | `UserFactory` | Rol bilgisine göre doğru kullanıcı sınıfını üretmek |
+| **Factory Method** | Yaratımsal | `UserFactory` (soyut) → `StudentFactory`, `StaffFactory` | Rol bilgisine göre doğru kullanıcı sınıfını, `if/switch` olmadan alt sınıflara ürettirmek |
 | **Template Method** | Davranışsal | `BaseDao&lt;T>` | JDBC işlemlerindeki tekrarlanan kodu tek yerde toplamak |
 | **State** | Davranışsal | `model.state` | İzin talebinin durumuna göre değişen davranışları yönetmek |
 | **Observer** | Davranışsal | `observer` + `LeaveRequestService` | Talep değişince bildirim/log gibi işleri servisten ayırmak |
+| **Strategy** | Davranışsal | `security.lookup` + `AuthService` | Kullanıcı adı / e-posta / öğrenci no ile girişi, birbirinin yerine geçebilen algoritmalara ayırmak |
 | *Katmanlı mimari, MVC, DAO* | Mimari | Tüm proje | Sorumlulukların katmanlara ayrılması |
 
-### 4.1 Singleton
+Zorunlu desenler (Singleton, Factory, Observer, State) dışında kullanılan **ek desenler: Template Method
+(§5.3) ve Strategy (§5.6)**. Her ikisi de gerçek bir problemi çözer ve testlerle doğrulanır.
+
+### Soyut sınıflar
+
+| Soyut sınıf | Somut alt sınıflar | Ortak davranış (alt sınıflara bırakılan adım) |
+|---|---|---|
+| `User` | `Student`, `Staff` | Kimlik, iletişim, aktiflik alanları, `getFullName()`, `equals/hashCode` (alt sınıf: `getRole()`) |
+| `BaseDao&lt;T>` | `UserDao`, `DormitoryDao`, `RoomDao`, `PlacementDao`, `LeaveRequestDao`, `NotificationDao` | JDBC iskeleti: bağlantı, parametre bağlama, sonuç dolaşma, hata çevirme (alt sınıf: `mapRow()`, CRUD) |
+| `UserFactory` | `StudentFactory`, `StaffFactory` | Üretim akışı `newUser()`: üretilen nesnenin rolünü doğrular, varsayılanları uygular (alt sınıf: `createUser()`) |
+| `HomeController` | `StudentHomeController`, `StaffHomeController` | Üst bar, menü, görünüm yükleme, bildirim sayacı, şifre değiştirme, çıkış (alt sınıf: menü ve karşılama) |
+
+```mermaid
+classDiagram
+    class HomeController {
+        &lt;&lt;abstract>>
+        #initCommon(welcome, info)
+        #showView(fxml)
+        #onShowProfile()
+        #onShowNotifications()
+        #onChangePassword()
+        #onLogout()
+    }
+    class StudentHomeController {
+        -initialize()
+        -onShowRoom()
+        -onShowLeave()
+    }
+    class StaffHomeController {
+        -initialize()
+        -onShowRooms()
+        -onShowStudents()
+        -onShowStaff()
+    }
+    HomeController &lt;|-- StudentHomeController
+    HomeController &lt;|-- StaffHomeController
+```
+
+### 5.1 Singleton
 
 **Problem:** Uygulamanın her yerinden aynı veritabanı bağlantısına ve aynı oturum bilgisine erişilmesi gerekir.
 Birden fazla örnek olursa bağlantılar gereksiz yere çoğalır ve transaction'lar farklı bağlantılara dağılır.
@@ -303,19 +416,41 @@ classDiagram
     Authorization ..> Session : requireUser()
 ```
 
-### 4.2 Factory
+### 5.2 Factory Method
 
 **Problem:** Veritabanından okunan kullanıcının rolü (`STUDENT` / `STAFF`) çalışma anında belli olur. Hangi
-sınıfın oluşturulacağına karar veren `if/else` bloklarının kodun her yerine dağılması istenmez.
+sınıfın oluşturulacağına karar veren `if/else` veya `switch` bloklarının kodun her yerine dağılması istenmez;
+yeni bir kullanıcı türü eklemek mevcut kodu değiştirmeyi gerektirmemelidir.
 
-**Çözüm:** Nesne üretimi `UserFactory`'de toplanır. Yeni bir rol eklendiğinde yalnızca `Role` ve `UserFactory` değişir.
+**Çözüm (Factory Method):** Soyut yaratıcı `UserFactory`, ortak üretim akışını (`newUser()`) tanımlar ve hangi
+somut sınıfın üretileceğini soyut `createUser()` metoduyla **alt sınıflara bırakır**. `StudentFactory` ve
+`StaffFactory` bu metodu uygular. Rol → fabrika eşlemesi bir `EnumMap` kayıt tablosunda tutulur
+(`UserFactory.register`), bu yüzden üretimde hiçbir `if/switch` yoktur. Yeni bir rol için yeni bir fabrika
+alt sınıfı yazılıp kaydedilir; `UserDao` ve servisler değişmez.
+
+`newUser()` aynı zamanda bir güvence içerir: alt sınıf yanlış rolde nesne üretirse `IllegalStateException`
+fırlatılır (`UserFactoryTest`).
 
 ```mermaid
 classDiagram
     class UserFactory {
-        &lt;&lt;Factory>>
+        &lt;&lt;abstract>>
+        -EnumMap REGISTRY$
+        #createUser()* User
+        +getRole()* Role
+        +newUser() User
+        +register(UserFactory)$
+        +forRole(Role)$ UserFactory
         +create(Role)$ User
         +create(String roleCode)$ User
+    }
+    class StudentFactory {
+        #createUser() User
+        +getRole() Role
+    }
+    class StaffFactory {
+        #createUser() User
+        +getRole() Role
     }
     class User {
         &lt;&lt;abstract>>
@@ -323,15 +458,20 @@ classDiagram
     }
     class Student
     class Staff
+    UserFactory &lt;|-- StudentFactory
+    UserFactory &lt;|-- StaffFactory
     User &lt;|-- Student
     User &lt;|-- Staff
-    UserFactory ..> Student : STUDENT
-    UserFactory ..> Staff : STAFF
+    StudentFactory ..> Student : üretir
+    StaffFactory ..> Staff : üretir
+    UserFactory ..> User : newUser()
     UserDao ..> UserFactory : mapRow() - rol sütununa göre
     StudentService ..> UserFactory : yeni öğrenci kaydı
+    StaffService ..> UserFactory : yeni personel kaydı
+    note for UserFactory "newUser():&lt;br>1. user = createUser()  ← alt sınıf&lt;br>2. rolü doğrula&lt;br>3. varsayılanları uygula"
 ```
 
-### 4.3 Template Method
+### 5.3 Template Method
 
 **Problem:** Her DAO'da bağlantı alma, `PreparedStatement` hazırlama, parametre bağlama, sonuçları dolaşma,
 kaynakları kapatma ve hataları çevirme adımları aynıdır; değişen tek şey **bir satırın nesneye nasıl dönüştürüleceğidir**.
@@ -387,7 +527,7 @@ classDiagram
     note for BaseDao "Şablon metot (queryList):&lt;br>1. bağlantıyı al&lt;br>2. sorguyu hazırla, parametreleri bağla&lt;br>3. her satır için mapRow(rs)  ← alt sınıf&lt;br>4. kaynakları kapat&lt;br>5. SQLException → DaoException"
 ```
 
-### 4.4 State
+### 5.4 State
 
 **Problem:** Bir izin talebine hangi işlemin yapılabileceği durumuna bağlıdır. Örneğin bekleyen talep onaylanabilir,
 reddedilmiş talep onaylanamaz, onaylı talep ise yalnızca henüz başlamadıysa iptal edilebilir. Bu kurallar
@@ -454,7 +594,7 @@ stateDiagram-v2
 
     [*] --> PENDING : öğrenci talep oluşturur
     PENDING --> APPROVED : personel onaylar
-    PENDING --> REJECTED : personel reddeder&lt;br/>(gerekçe zorunlu)
+    PENDING --> REJECTED : personel reddeder&lt;br/>(açıklama isteğe bağlı)
     PENDING --> CANCELLED : öğrenci iptal eder
     APPROVED --> CANCELLED : öğrenci iptal eder&lt;br/>[izin henüz başlamadıysa]
     APPROVED --> [*]
@@ -462,7 +602,7 @@ stateDiagram-v2
     CANCELLED --> [*]
 ```
 
-### 4.5 Observer
+### 5.5 Observer
 
 **Problem:** Bir izin talebi oluşturulduğunda veya karara bağlandığında ilgili kişilere bildirim gitmeli ve olay
 kaydedilmelidir. Bu işler doğrudan `LeaveRequestService` içine yazılırsa servis bildirim ve log ayrıntılarına
@@ -522,11 +662,53 @@ classDiagram
 > Gözlemciler talep işlemiyle **aynı transaction** içinde çalışır. Bildirim kaydedilemezse talep işlemi de geri
 > alınır; böylece "talep onaylandı ama öğrenciye haber gitmedi" gibi tutarsız bir durum oluşmaz.
 
+### 5.6 Strategy
+
+**Problem:** Kullanıcılar sisteme kullanıcı adı, e-posta **veya** öğrenci numarasıyla girebilmelidir. Her
+tanımlayıcı farklı bir sorguyla aranır. Bu ayrım `AuthService` içinde `if (contains("@")) ... else if (rakamsa) ...`
+şeklinde yazılsaydı, yeni bir giriş yöntemi (ör. TC kimlik no) eklemek giriş kodunu değiştirmeyi gerektirirdi.
+
+**Çözüm:** Her arama yöntemi `UserLookupStrategy` arayüzünü uygulayan ayrı bir sınıftır. Strateji hem
+tanımlayıcıyı işleyip işleyemeyeceğini (`supports`) hem de aramayı (`find`) kendisi bilir. `AuthService`
+(bağlam / context) yalnızca stratejileri sırayla dener; hangi tanımlayıcı türünün yazıldığını bilmez.
+Stratejiler yapıcı metotla verilir, testlerde farklı bir strateji listesi kullanılabilir.
+
+| Strateji | `supports` | Arama |
+|---|---|---|
+| `StudentNoLookupStrategy` | yalnızca rakamlar | `UserDao.findByStudentNo` |
+| `EmailLookupStrategy` | `@` içeriyor | `UserDao.findByEmail` (büyük/küçük harf duyarsız) |
+| `UsernameLookupStrategy` | her zaman (son çare) | `UserDao.findByUsername` |
+
+```mermaid
+classDiagram
+    class UserLookupStrategy {
+        &lt;&lt;interface>>
+        +name() String
+        +supports(String identifier) boolean
+        +find(String identifier) Optional~User~
+    }
+    class StudentNoLookupStrategy
+    class EmailLookupStrategy
+    class UsernameLookupStrategy
+    class AuthService {
+        -List~UserLookupStrategy~ lookupStrategies
+        +login(identifier, password) User
+        -findUser(identifier) Optional~User~
+    }
+    UserLookupStrategy &lt;|.. StudentNoLookupStrategy
+    UserLookupStrategy &lt;|.. EmailLookupStrategy
+    UserLookupStrategy &lt;|.. UsernameLookupStrategy
+    AuthService o-- "1..*" UserLookupStrategy : sırayla dener
+    StudentNoLookupStrategy ..> UserDao
+    EmailLookupStrategy ..> UserDao
+    UsernameLookupStrategy ..> UserDao
+```
+
 ---
 
-## 5. Akış (sequence) diyagramları
+## 6. Akış (sequence) diyagramları
 
-### 5.1 Giriş
+### 6.1 Giriş
 
 ```mermaid
 sequenceDiagram
@@ -534,22 +716,27 @@ sequenceDiagram
     actor K as Kullanıcı
     participant LC as LoginController
     participant AS as AuthService
+    participant LS as UserLookupStrategy
     participant UD as UserDao
     participant UF as UserFactory
     participant PH as PasswordHasher
     participant S as Session
     participant SN as SceneNavigator
 
-    K->>LC: kullanıcı adı + şifre, "Giriş Yap"
-    LC->>AS: login(username, password)
+    K->>LC: kullanıcı adı / e-posta / öğrenci no + şifre
+    LC->>AS: login(identifier, password)
     Note right of LC: arka plan iş parçacığında (Task)
-    AS->>UD: findByUsername(username)
-    UD->>UF: create(rs.role)
-    UF-->>UD: Student / Staff
-    UD-->>AS: Optional#lt;User#gt;
+    loop Strategy: öğrenci no → e-posta → kullanıcı adı
+        AS->>LS: supports(identifier)?
+        LS->>UD: findByStudentNo / findByEmail / findByUsername
+        UD->>UF: create(rs.role)
+        UF-->>UD: Student / Staff (Factory Method)
+        UD-->>LS: Optional#lt;User#gt;
+        LS-->>AS: ilk bulunan kullanıcı
+    end
     AS->>PH: verify(password, passwordHash)
     alt şifre yanlış veya kullanıcı yok
-        AS-->>LC: AuthenticationException("Kullanıcı adı veya şifre hatalı.")
+        AS-->>LC: AuthenticationException("Giriş bilgileri veya şifre hatalı.")
         LC-->>K: hata mesajı
     else hesap pasif
         AS-->>LC: AuthenticationException("Hesabınız pasif ...")
@@ -561,7 +748,7 @@ sequenceDiagram
     end
 ```
 
-### 5.2 İzin talebinin onaylanması (State + Observer + Transaction)
+### 6.2 İzin talebinin onaylanması (State + Observer + Transaction)
 
 ```mermaid
 sequenceDiagram
@@ -604,7 +791,7 @@ sequenceDiagram
     C-->>P: liste yenilenir
 ```
 
-### 5.3 Öğrencinin başka odaya taşınması
+### 6.3 Öğrencinin başka odaya taşınması
 
 ```mermaid
 sequenceDiagram
@@ -637,7 +824,7 @@ sequenceDiagram
 
 ---
 
-## 6. Veritabanı - ER diyagramı
+## 7. Veritabanı - ER diyagramı
 
 ```mermaid
 erDiagram
@@ -661,6 +848,7 @@ erDiagram
         varchar last_name
         varchar email UK
         varchar phone
+        varchar address
         boolean is_active
         timestamp created_at
     }
@@ -692,6 +880,7 @@ erDiagram
         tinyint floor
         tinyint capacity
         enum status "AVAILABLE | MAINTENANCE | CLOSED"
+        varchar features "özellikler (isteğe bağlı)"
     }
     placements {
         int id PK
@@ -731,7 +920,7 @@ erDiagram
 |---|---|
 | `uq_placements_active_student` + `active_student_id` üretilmiş sütunu | Öğrencinin **en fazla bir aktif yerleşimi**: sütun yalnızca `ACTIVE` kayıtlarda öğrenci id'sini, diğerlerinde `NULL` taşır; `UNIQUE` birden fazla `NULL`'a izin verir |
 | `uq_rooms_dorm_number` | Aynı binada aynı oda numarası olamaz |
-| `uq_users_username`, `uq_users_email`, `uq_students_no` | Kullanıcı adı, e-posta ve öğrenci numarası benzersiz |
+| `uq_users_username`, `uq_users_email`, `uq_students_no`, `uq_staff_employee_no` | Kullanıcı adı, e-posta, öğrenci numarası ve sicil numarası benzersiz |
 | `chk_placements_dates`, `chk_leave_dates` | Bitiş tarihi başlangıçtan önce olamaz |
 | `chk_placements_status_end` | `ENDED` yerleşimin bitiş tarihi olmalı, `ACTIVE` yerleşimin olmamalı |
 | `chk_leave_reviewed_at` | Bekleyen (PENDING) talebin değerlendirme tarihi olamaz |
@@ -741,7 +930,7 @@ erDiagram
 
 ---
 
-## 7. Önemli mimari kararlar
+## 8. Önemli mimari kararlar
 
 | Karar | Gerekçe |
 |---|---|
@@ -754,6 +943,19 @@ erDiagram
 | **BCrypt (maliyet 12)** | Şifreler geri çevrilemez biçimde ve her biri farklı rastgele salt ile saklanır. |
 | **Veritabanı işleri arka plan iş parçacığında (`UiTasks`)** | Sorgu sürerken arayüz donmaz; sonuç JavaFX iş parçacığında ekrana yansıtılır. |
 | **Ayrı test veritabanı (`yurt_db_test`)** | Testler her seferinde veritabanını sıfırdan kurar; gerçek veriler etkilenmez. |
+| **Geçmişi olan kayıt silinmez, kapatılır** | Tüm varlıklar için CRUD vardır; ancak geçmişi bozacak silmeler engellenir ve yerine "yumuşak" işlem önerilir: yerleşim geçmişi olan öğrenci → pasifleştirme; yerleşim → sonlandırma (`ENDED`); izin talebi → iptal (`CANCELLED`); yerleşim geçmişi olan oda → `Kapalı` durumu. Geçmişi olmayan öğrenci, oda, bina, personel ve bildirimler kalıcı olarak silinebilir. |
+
+**Varlık bazında CRUD özeti:**
+
+| Varlık | Create | Read | Update | Delete |
+|---|---|---|---|---|
+| Bina | `DormitoryService.create` | `getAll` | `update` | `delete` (odası yoksa) |
+| Oda | `RoomService.create` | `getRooms` | `update`, `changeStatus` | `delete` (yerleşim geçmişi yoksa) |
+| Öğrenci | `StudentService.create`, `createAndPlace` | `getStudents`, `getDetail` | `update`, `resetPassword`, `setActive` | `delete` (yerleşim geçmişi yoksa) |
+| Personel | `StaffService.create` | `getAll` | `update`, `resetPassword`, `setActive` | `delete` (kendisi / son aktif personel değilse) |
+| Yerleşim | `PlacementService.placeStudent` | `getActivePlacements`, `getMyRoom` | `transferStudent`, `endPlacement` | — (sonlandırılır; geçmiş korunur) |
+| İzin talebi | `LeaveRequestService.createRequest` | `getMyRequests`, `getRequests`, `getOnLeaveBetween` | `approve`, `reject`, `cancel` | — (iptal edilir; geçmiş korunur) |
+| Bildirim | Observer / servisler | `NotificationService.getMyNotifications` | `markRead`, `markAllRead` | `delete`, `deleteAllRead` |
 </script>
 
 <script type="module">

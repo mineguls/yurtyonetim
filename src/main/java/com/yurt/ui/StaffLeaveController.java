@@ -9,11 +9,13 @@ import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
@@ -30,6 +32,9 @@ public class StaffLeaveController {
     }
 
     @FXML private ComboBox<StatusFilter> statusFilter;
+    @FXML private DatePicker fromPicker;
+    @FXML private DatePicker toPicker;
+    @FXML private Label modeLabel;
     @FXML private TableView<LeaveRequest> requestTable;
     @FXML private TableColumn<LeaveRequest, String> studentNoColumn;
     @FXML private TableColumn<LeaveRequest, String> studentNameColumn;
@@ -64,6 +69,11 @@ public class StaffLeaveController {
         }
         filters.add(new StatusFilter(null, "Tümü"));
         statusFilter.setItems(FXCollections.observableArrayList(filters));
+
+        fromPicker.setConverter(Formats.dateConverter());
+        toPicker.setConverter(Formats.dateConverter());
+        fromPicker.setValue(LocalDate.now());
+        toPicker.setValue(LocalDate.now().plusDays(7));
 
         requestTable.getSelectionModel().selectedItemProperty().addListener((obs, o, r) -> showDetail(r));
         showDetail(null);
@@ -104,6 +114,20 @@ public class StaffLeaveController {
         LeaveStatus status = filter == null ? null : filter.status();
         UiTasks.run(() -> leaveService.getRequests(status), list -> {
             requestTable.setItems(FXCollections.observableArrayList(list));
+            modeLabel.setText((filter == null ? "Tümü" : filter.label()) + ": " + list.size() + " talep");
+            showDetail(null);
+        });
+    }
+
+    /** Seçilen tarih aralığında (en az bir gün) onaylı izni olan öğrencileri listeler. */
+    @FXML
+    private void onListOnLeave() {
+        LocalDate from = fromPicker.getValue();
+        LocalDate to = toPicker.getValue();
+        UiTasks.run(() -> leaveService.getOnLeaveBetween(from, to), list -> {
+            requestTable.setItems(FXCollections.observableArrayList(list));
+            long students = list.stream().map(LeaveRequest::getStudentId).distinct().count();
+            modeLabel.setText(Formats.period(from, to) + " arasında izinli: " + students + " öğrenci");
             showDetail(null);
         });
     }

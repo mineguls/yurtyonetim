@@ -5,6 +5,7 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
@@ -16,6 +17,7 @@
     <HBox spacing="10" alignment="CENTER_LEFT">
         <Label text="Odalar" styleClass="section-title"/>
         <Region HBox.hgrow="ALWAYS"/>
+        <TextField fx:id="searchField" promptText="Oda no, bina veya özellik ara" prefWidth="220"/>
         <Label text="Bina:"/>
         <ComboBox fx:id="dormitoryFilter" prefWidth="200"/>
         <Button text="Yenile" onAction="#onRefresh"/>
@@ -29,6 +31,7 @@
             <TableColumn fx:id="capacityColumn" text="Kapasite" prefWidth="80"/>
             <TableColumn fx:id="occupancyColumn" text="Doluluk" prefWidth="90"/>
             <TableColumn fx:id="statusColumn" text="Durum" prefWidth="100"/>
+            <TableColumn fx:id="featuresColumn" text="Özellikler" prefWidth="200"/>
         </columns>
         <placeholder><Label text="Gösterilecek oda yok."/></placeholder>
     </TableView>

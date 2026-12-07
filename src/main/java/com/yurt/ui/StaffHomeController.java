@@ -48,4 +48,9 @@ public class StaffHomeController extends HomeController {
     private void onShowLeaveRequests() {
         showView("staff-leave-view.fxml");
     }
+
+    @FXML
+    private void onShowStaff() {
+        showView("staff-view.fxml");
+    }
 }

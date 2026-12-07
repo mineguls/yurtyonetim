@@ -36,6 +36,20 @@ public class PlacementService {
 
     private static final Locale TR = Locale.forLanguageTag("tr");
 
+    /** Oda arkadaşının öğrencilere gösterilmesine izin verilen temel bilgileri (iletişim bilgisi yok). */
+    public record Roommate(String fullName, String department, int classYear) {
+    }
+
+    /**
+     * Öğrencinin "Odam" ekranı bilgisi.
+     *
+     * @param placement aktif yerleşim
+     * @param room      oda (bina, numara, kat, kapasite, doluluk, özellikler)
+     * @param roommates aynı odada kalan diğer öğrenciler
+     */
+    public record MyRoom(Placement placement, Room room, List<Roommate> roommates) {
+    }
+
     private final PlacementDao placementDao;
     private final RoomDao roomDao;
     private final UserDao userDao;
@@ -53,19 +67,41 @@ public class PlacementService {
     }
 
     public List<Placement> getActivePlacements() {
+        Authorization.requireStaff();
         return placementDao.findActive();
     }
 
+    /** Öğrencinin aktif yerleşimi; personel herkesinkini, öğrenci yalnızca kendisininkini görebilir. */
     public Optional<Placement> getActivePlacementOf(int studentId) {
+        Authorization.requireStaffOrSelf(studentId);
         return placementDao.findActiveByStudent(studentId);
     }
 
+    /**
+     * Oturumdaki öğrencinin odası, kapasitesi ve oda arkadaşları.
+     * Oda arkadaşları için yalnızca ad soyad, bölüm ve sınıf gösterilir; iletişim bilgileri paylaşılmaz.
+     * Öğrenci bir odaya yerleşmemişse boş döner.
+     */
+    public Optional<MyRoom> getMyRoom() {
+        Student me = Authorization.requireStudent();
+        return placementDao.findActiveByStudent(me.getId()).map(p -> {
+            Room room = roomDao.findById(p.getRoomId())
+                    .orElseThrow(() -> new BusinessRuleException("Oda bulunamadı."));
+            List<Roommate> roommates = userDao.findRoommates(p.getRoomId(), me.getId()).stream()
+                    .map(s -> new Roommate(s.getFullName(), s.getDepartment(), s.getClassYear()))
+                    .toList();
+            return new MyRoom(p, room, roommates);
+        });
+    }
+
     public List<Student> getUnplacedStudents() {
+        Authorization.requireStaff();
         return userDao.findStudentsWithoutActivePlacement();
     }
 
     /** Öğrencinin yerleştirilebileceği odalar: müsait, boş yatağı olan ve cinsiyeti uyumlu binadaki odalar. */
     public List<Room> getSuitableRoomsFor(Student student) {
+        Authorization.requireStaff();
         return roomDao.findAll().stream()
                 .filter(r -> r.getStatus() == RoomStatus.AVAILABLE)
                 .filter(r -> !r.isFull())
@@ -75,6 +111,7 @@ public class PlacementService {
 
     /** Aktif yerleşimdeki öğrencinin taşınabileceği odalar (mevcut odası hariç). */
     public List<Room> getTransferTargets(Placement placement) {
+        Authorization.requireStaff();
         Student student = findStudent(placement.getStudentId());
         return getSuitableRoomsFor(student).stream()
                 .filter(r -> r.getId() != placement.getRoomId())

@@ -86,6 +86,12 @@ public abstract class HomeController {
         }
     }
 
+    /** Ortak "Profilim" ekranı (öğrenci ve personel). */
+    @FXML
+    protected void onShowProfile() {
+        showView("profile-view.fxml");
+    }
+
     @FXML
     protected void onShowNotifications() {
         showView("notifications-view.fxml");

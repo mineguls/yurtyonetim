@@ -17,7 +17,7 @@
     <HBox spacing="10" alignment="CENTER_LEFT">
         <Label text="Öğrenciler" styleClass="section-title"/>
         <Region HBox.hgrow="ALWAYS"/>
-        <TextField fx:id="searchField" promptText="Ad, numara, bölüm veya e-posta ara" prefWidth="260"/>
+        <TextField fx:id="searchField" promptText="Ad, soyad, öğrenci no, oda no, bölüm veya e-posta ara" prefWidth="320"/>
         <CheckBox fx:id="showInactiveCheck" text="Pasifleri göster"/>
         <Button text="Yenile" onAction="#onRefresh"/>
     </HBox>
@@ -39,9 +39,11 @@
     <HBox spacing="10" alignment="CENTER_LEFT">
         <Label fx:id="summaryLabel" styleClass="muted"/>
         <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="deleteButton" text="Sil" onAction="#onDelete" styleClass="danger-button"/>
         <Button fx:id="toggleActiveButton" text="Pasifleştir" onAction="#onToggleActive" styleClass="danger-button"/>
         <Button fx:id="resetPasswordButton" text="Şifre Sıfırla" onAction="#onResetPassword"/>
         <Button fx:id="editButton" text="Düzenle" onAction="#onEdit"/>
+        <Button fx:id="detailButton" text="Detay / İzin Geçmişi" onAction="#onDetail"/>
         <Button text="Yeni Öğrenci" onAction="#onAdd" styleClass="primary-button"/>
     </HBox>
 </VBox>

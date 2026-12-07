@@ -184,4 +184,40 @@ class PlacementServiceTest extends DatabaseTest {
             assertThrows(BusinessRuleException.class, () -> service.transferStudent(placementId, ROOM_CINAR_102));
         }
     }
+
+    @Nested
+    @DisplayName("Öğrencinin odası")
+    class MyRoomView {
+
+        @Test
+        @DisplayName("Öğrenci odasını, kapasitesini ve oda arkadaşlarının temel bilgilerini görür")
+        void roomAndRoommates() {
+            loginAsStudent("ogrenci1"); // Zeynep, Lale 101 (Elif ile)
+            PlacementService.MyRoom room = service.getMyRoom().orElseThrow();
+            assertEquals(ROOM_LALE_101, room.room().getId());
+            assertEquals(2, room.room().getCapacity());
+            assertNotNull(room.room().getFeatures());
+            assertEquals(List.of("Elif Demir"), room.roommates().stream().map(PlacementService.Roommate::fullName).toList());
+        }
+
+        @Test
+        @DisplayName("Tek kalan öğrencinin oda arkadaşı yoktur; yerleşimsiz öğrenci için oda boş döner")
+        void aloneOrUnplaced() {
+            loginAsStudent("ogrenci3"); // Mehmet, Çınar 101 tek başına
+            assertTrue(service.getMyRoom().orElseThrow().roommates().isEmpty());
+            loginAsStudent("ogrenci4"); // Can, yerleşimsiz
+            assertTrue(service.getMyRoom().isEmpty());
+        }
+
+        @Test
+        @DisplayName("Öğrenci başka öğrencinin yerleşimini ve personel listelerini göremez")
+        void readAccess() {
+            loginAsStudent("ogrenci1");
+            assertTrue(service.getActivePlacementOf(STUDENT_ZEYNEP).isPresent());
+            assertThrows(BusinessRuleException.class, () -> service.getActivePlacementOf(STUDENT_MEHMET));
+            assertThrows(BusinessRuleException.class, service::getActivePlacements);
+            assertThrows(BusinessRuleException.class, service::getUnplacedStudents);
+            assertThrows(BusinessRuleException.class, () -> new RoomService().getRooms(null));
+        }
+    }
 }

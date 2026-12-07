@@ -48,6 +48,10 @@
                           onAction="#onShowPlacement" styleClass="menu-button" maxWidth="Infinity"/>
             <ToggleButton text="İzin Talepleri" toggleGroup="$menuGroup" userData="staff-leave-view.fxml"
                           onAction="#onShowLeaveRequests" styleClass="menu-button" maxWidth="Infinity"/>
+            <ToggleButton text="Personel" toggleGroup="$menuGroup" userData="staff-view.fxml"
+                          onAction="#onShowStaff" styleClass="menu-button" maxWidth="Infinity"/>
+            <ToggleButton text="Profilim" toggleGroup="$menuGroup" userData="profile-view.fxml"
+                          onAction="#onShowProfile" styleClass="menu-button" maxWidth="Infinity"/>
             <ToggleButton fx:id="notificationsButton" toggleGroup="$menuGroup"
                           onAction="#onShowNotifications" styleClass="menu-button" maxWidth="Infinity"/>
         </VBox>

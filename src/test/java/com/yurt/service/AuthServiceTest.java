@@ -104,4 +104,23 @@ class AuthServiceTest extends DatabaseTest {
                 assertThrows(AuthenticationException.class, () -> auth.login("ogrenci4", "ogrenci123"));
         assertTrue(e.getMessage().contains("pasif"), e.getMessage());
     }
+
+    @Test
+    @DisplayName("Strategy: e-posta (büyük/küçük harf duyarsız) ve öğrenci numarasıyla giriş yapılabilir")
+    void loginWithEmailOrStudentNo() throws Exception {
+        User byEmail = auth.login("Zeynep.Kaya@ogr.edu.tr", "ogrenci123");
+        assertEquals("ogrenci1", byEmail.getUsername());
+        auth.logout();
+
+        User byStudentNo = auth.login("2023001", "ogrenci123");
+        assertEquals("ogrenci1", byStudentNo.getUsername());
+        auth.logout();
+
+        User staffByEmail = auth.login("ayse.yilmaz@yurt.edu.tr", "personel123");
+        assertInstanceOf(Staff.class, staffByEmail);
+        auth.logout();
+
+        assertThrows(AuthenticationException.class, () -> auth.login("9999999", "ogrenci123"));
+        assertThrows(AuthenticationException.class, () -> auth.login("2023001", "yanlis"));
+    }
 }

@@ -32,6 +32,7 @@ CREATE TABLE users (
     last_name     VARCHAR(50)   NOT NULL,
     email         VARCHAR(100)  NOT NULL,
     phone         VARCHAR(20)   NULL,
+    address       VARCHAR(255)  NULL,
     is_active     BOOLEAN       NOT NULL DEFAULT TRUE,
     created_at    TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
@@ -67,6 +68,7 @@ CREATE TABLE rooms (
     floor         TINYINT UNSIGNED NOT NULL,
     capacity      TINYINT UNSIGNED NOT NULL,
     status        ENUM('AVAILABLE', 'MAINTENANCE', 'CLOSED') NOT NULL DEFAULT 'AVAILABLE',
+    features      VARCHAR(255) NULL,                -- Örn. "Balkonlu, Banyolu, Çalışma masası"
 
     CONSTRAINT pk_rooms PRIMARY KEY (id),
     CONSTRAINT fk_rooms_dormitory FOREIGN KEY (dormitory_id)

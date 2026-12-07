@@ -87,4 +87,37 @@ class StudentServiceTest extends DatabaseTest {
                 .filter(s -> s.getId() == STUDENT_CAN).findFirst().orElseThrow();
         assertFalse(can.isActive());
     }
+
+    @Test
+    @DisplayName("Öğrenci detayı: oda geçmişi ve izin geçmişi gelir")
+    void detail() {
+        StudentService.StudentDetail d = service.getDetail(STUDENT_MEHMET);
+        assertEquals("2022045", d.student().getStudentNo());
+        assertTrue(d.activePlacement().isPresent());
+        assertEquals(2, d.placements().size());
+        assertEquals(1, d.leaveRequests().size());
+        assertEquals("Cumhuriyet Mah. No:21, Ankara", d.student().getAddress());
+    }
+
+    @Test
+    @DisplayName("Yerleşim geçmişi olmayan öğrenci silinir; olan silinemez")
+    void delete() {
+        assertThrows(BusinessRuleException.class, () -> service.delete(STUDENT_MEHMET));
+        Student s = service.create(data("ayse.celik", "ayse.celik@ogr.edu.tr", "9001"), "sifre123");
+        service.delete(s.getId());
+        assertTrue(service.getStudents().stream().noneMatch(x -> x.student().getId().equals(s.getId())));
+    }
+
+    @Test
+    @DisplayName("Kayıtla birlikte odaya yerleştirme tek transaction: oda uygun değilse kayıt da oluşmaz")
+    void createAndPlace() {
+        Student placed = service.createAndPlace(data("ayse.celik", "ayse.celik@ogr.edu.tr", "9001"), "sifre123", ROOM_LALE_102);
+        assertEquals("Lale Kız Yurdu - 102", service.getStudents().stream()
+                .filter(x -> x.student().getId().equals(placed.getId())).findFirst().orElseThrow().roomLabel());
+
+        // Lale 101 dolu: kayıt geri alınmalı
+        assertThrows(BusinessRuleException.class,
+                () -> service.createAndPlace(data("fatma.ak", "fatma.ak@ogr.edu.tr", "9002"), "sifre123", ROOM_LALE_101));
+        assertTrue(service.getStudents().stream().noneMatch(x -> "9002".equals(x.student().getStudentNo())));
+    }
 }

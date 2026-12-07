@@ -89,6 +89,21 @@ public class LeaveRequestService implements LeaveRequestSubject {
         return status == null ? leaveRequestDao.findAll() : leaveRequestDao.findByStatus(status);
     }
 
+    /**
+     * Verilen tarih aralığında (en az bir gün) izinli olan öğrencilerin onaylı izinleri.
+     * Örn. 10-12 Aralık sorgusu, 8-10 Aralık arasındaki onaylı izni de döndürür.
+     */
+    public List<LeaveRequest> getOnLeaveBetween(LocalDate from, LocalDate to) {
+        Authorization.requireStaff();
+        if (from == null || to == null) {
+            throw new BusinessRuleException("Başlangıç ve bitiş tarihleri seçilmelidir.");
+        }
+        if (to.isBefore(from)) {
+            throw new BusinessRuleException("Bitiş tarihi başlangıç tarihinden önce olamaz.");
+        }
+        return leaveRequestDao.findApprovedOverlapping(from, to);
+    }
+
     // ------------------------------------------------------------------
     // İşlemler
     // ------------------------------------------------------------------
@@ -128,12 +143,9 @@ public class LeaveRequestService implements LeaveRequestSubject {
         return transition(requestId, LeaveRequestEvent.Type.APPROVED, r -> r.approve(staff.getId(), note));
     }
 
-    /** Personel talebi reddeder (gerekçe zorunlu). */
+    /** Personel talebi reddeder (açıklama isteğe bağlı; yazılırsa öğrenciye iletilir). */
     public LeaveRequest reject(int requestId, String note) {
         Staff staff = Authorization.requireStaff();
-        if (note == null || note.isBlank()) {
-            throw new BusinessRuleException("Reddetme gerekçesi yazılmalıdır.");
-        }
         validateNote(note);
         return transition(requestId, LeaveRequestEvent.Type.REJECTED, r -> r.reject(staff.getId(), note));
     }

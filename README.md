@@ -2,6 +2,17 @@
 
 Öğrenci yurdu yönetimi için masaüstü uygulaması.
 
+**Amaç:** Yurt personelinin bina, oda, öğrenci ve yerleştirme işlemlerini; öğrencilerin ise oda bilgilerini ve
+izin taleplerini tek bir sistem üzerinden, rol bazlı yetkilendirme ve tutarlı (transaction'lı) veri ile yönetmesi.
+
+## Ekip
+
+| Ad Soyad | Rol | GitHub |
+|---|---|---|
+| _(ad soyad yazılacak)_ | Geliştirici | [@mineguls](https://github.com/mineguls) |
+
+> Ekipte başka üyeler varsa her biri için bir satır ekleyin (ad soyad + GitHub profil linki).
+
 ## Teknolojiler
 
 - Java 25
@@ -34,13 +45,17 @@ Katmanlar: `ui → service → dao → veritabanı`. Arayüz doğrudan DAO veya 
 | Desen | Sınıf |
 |---|---|
 | Singleton | `DatabaseConnection`, `Session` |
-| Factory | `UserFactory` |
-| Template Method | `BaseDao<T>` (ortak JDBC akışı, alt sınıfta `mapRow`) |
+| Factory Method | `UserFactory` (soyut) → `StudentFactory`, `StaffFactory` (rol → fabrika kayıt tablosu, `if/switch` yok) |
+| Template Method *(ek)* | `BaseDao<T>` (ortak JDBC akışı, alt sınıfta `mapRow`) |
+| Strategy *(ek)* | `security.lookup` – kullanıcı adı / e-posta / öğrenci no ile giriş stratejileri |
 | State | `model.state` – izin talebi durumları (`PendingState`, `ApprovedState`, …) |
 | Observer | `LeaveRequestService` (özne) → `NotificationObserver`, `LoggingObserver` |
 
-Ayrıntılı mimari belgesi (katman, sınıf, desen, akış ve ER diyagramları): **[docs/MIMARI.md](docs/MIMARI.md)**.
-Aynı belgenin PDF hali: `docs/MIMARI.pdf`. Diyagramları tarayıcıda görmek için `docs/diyagramlar.html`.
+Soyut sınıflar: `User` (→ `Student`, `Staff`), `BaseDao<T>` (→ 6 DAO), `UserFactory` (→ `StudentFactory`, `StaffFactory`),
+`HomeController` (→ `StudentHomeController`, `StaffHomeController`).
+
+Ayrıntılı mimari belgesi (Use-Case, katman, sınıf, desen, sequence ve ER diyagramları): **[docs/MIMARI.md](docs/MIMARI.md)**.
+Diyagramları tarayıcıda görmek / PDF olarak yazdırmak için `docs/diyagramlar.html` dosyasını açın.
 
 ## Veritabanı
 
@@ -57,6 +72,10 @@ Tablolar: `users`, `students`, `staff`, `dormitories`, `rooms`, `placements`, `l
    mysql -u root -p < db/schema.sql
    mysql -u root -p yurt_db < db/seed.sql
    ```
+   Daha önce kurulmuş bir `yurt_db`'yi verileri silmeden güncellemek için (adres ve oda özellikleri sütunları):
+   ```bash
+   mysql -u root -p yurt_db < db/migration_v2.sql
+   ```
 2. **Bağlantı ayarları:** `config.properties.example` dosyasını proje köküne
    `config.properties` adıyla kopyalayın ve MySQL kullanıcı adı/şifrenizi girin.
    (Bu dosya `.gitignore`'dadır.)
@@ -70,27 +89,31 @@ Tablolar: `users`, `students`, `staff`, `dormitories`, `rooms`, `placements`, `l
 
 **Personel**
 - **Genel Bakış:** doluluk oranı, boş yatak, yerleşimsiz öğrenci, bekleyen ve bugün izinli sayıları; bina bazında doluluk çubukları; son bekleyen izin talepleri.
-- **Binalar / Odalar:** ekleme, düzenleme, silme (iş kurallarıyla korunur); oda durumu (Müsait / Bakımda / Kapalı).
-- **Öğrenciler:** arama, yeni kayıt, düzenleme, şifre sıfırlama, hesabı pasifleştirme.
-- **Yerleştirme:** öğrenciyi uygun odaya yerleştirme, başka odaya taşıma (tek transaction), yerleşimi sonlandırma. Her işlemde öğrenciye bildirim gider.
-- **İzin Talepleri:** onaylama / reddetme (State deseni).
+- **Binalar:** ekleme, düzenleme, silme (iş kurallarıyla korunur).
+- **Odalar:** ekleme (oda no, kat, kapasite, bina, özellikler), düzenleme, silme; oda no / bina / özellik ile arama, bina filtresi; doluluk ve durum (Müsait / Bakımda / Kapalı).
+- **Öğrenciler:** ad, soyad, öğrenci no, **oda no**, bölüm veya e-posta ile arama; yeni kayıt (isteğe bağlı oda seçimiyle, tek transaction); düzenleme; **detay ve izin/oda geçmişi**; şifre sıfırlama; pasifleştirme; silme (yerleşim geçmişi yoksa).
+- **Yerleştirme:** öğrenciyi uygun odaya yerleştirme (oda doluysa / cinsiyet uymuyorsa / öğrencinin zaten aktif odası varsa engellenir ve mesaj gösterilir), başka odaya taşıma (tek transaction), yerleşimi sonlandırma. Her işlemde öğrenciye bildirim gider.
+- **İzin Talepleri:** duruma göre listeleme, detay, onaylama / reddetme (State deseni) ve isteğe bağlı karar açıklaması; **seçilen tarih aralığında izinli öğrencileri listeleme**.
+- **Personel:** personel hesabı ekleme, düzenleme, şifre sıfırlama, aktif/pasif, silme (kendi hesabı ve son aktif personel korunur).
 
 **Öğrenci**
-- **Odam:** kaldığı oda bilgisi.
-- **İzin Taleplerim:** talep oluşturma ve iptal.
-- **Bildirimler.**
+- **Odam:** yurt, oda no, kat, kapasite, doluluk, oda özellikleri ve **oda arkadaşlarının** temel bilgileri (ad soyad, bölüm, sınıf; iletişim bilgileri paylaşılmaz).
+- **İzin Taleplerim:** talep oluşturma (başlangıç, bitiş, gidilecek yer, neden), durum ve personelin karar açıklamasını görme, geçmiş talepleri listeleme, iptal.
 
 **Ortak**
+- **Giriş:** kullanıcı adı, e-posta **veya** öğrenci numarası + şifre (Strategy deseni).
+- **Profilim:** kayıt bilgilerini görme; e-posta, telefon ve adresi güncelleme.
+- **Bildirimler:** görüntüleme, okundu işaretleme, silme.
 - **Şifre Değiştir** (üst çubuk): kullanıcı mevcut şifresini doğrulayarak kendi şifresini değiştirir; değişiklik sonrası kendisine bildirim gider.
 
 ## Testler
 
-Testler JUnit 5 ile yazılmıştır (`src/test/java`). Toplam 77 test:
+Testler JUnit 5 ile yazılmıştır (`src/test/java`). Toplam 96 test:
 
 | Tür | Sınıflar | Veritabanı |
 |---|---|---|
-| Birim testleri | `LeaveRequestStateTest` (State deseni), `UserFactoryTest` (Factory), `PasswordHasherTest` (BCrypt), `ModelRulesTest` | Gerekmez |
-| Servis (entegrasyon) testleri | `AuthServiceTest`, `DormitoryServiceTest`, `RoomServiceTest`, `StudentServiceTest`, `PlacementServiceTest`, `LeaveRequestServiceTest` (State + Observer), `DashboardServiceTest` | `yurt_db_test` |
+| Birim testleri | `LeaveRequestStateTest` (State deseni), `UserFactoryTest` (Factory Method), `PasswordHasherTest` (BCrypt), `ModelRulesTest` | Gerekmez |
+| Servis (entegrasyon) testleri | `AuthServiceTest` (Strategy), `ProfileServiceTest`, `DormitoryServiceTest`, `RoomServiceTest`, `StudentServiceTest`, `StaffServiceTest`, `PlacementServiceTest`, `LeaveRequestServiceTest` (State + Observer), `DashboardServiceTest` | `yurt_db_test` |
 
 Servis testleri **ayrı bir test veritabanı** kullanır; gerçek `yurt_db` verilerinize dokunmaz:
 
@@ -113,3 +136,5 @@ Nasıl çalışır:
 |---|---|---|
 | Personel | `personel` | `personel123` |
 | Öğrenci | `ogrenci1` … `ogrenci4` | `ogrenci123` |
+
+Öğrenciler kullanıcı adı yerine e-posta (örn. `zeynep.kaya@ogr.edu.tr`) veya öğrenci numarasıyla (örn. `2023001`) da giriş yapabilir.

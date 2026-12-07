@@ -35,6 +35,16 @@ public class NotificationService {
         return notificationDao.markAllRead(currentUserId());
     }
 
+    /** Kullanıcının kendi bildirimini siler. */
+    public void delete(int notificationId) {
+        notificationDao.deleteOwn(notificationId, currentUserId());
+    }
+
+    /** Kullanıcının okunmuş bildirimlerini siler; silinen sayıyı döndürür. */
+    public int deleteAllRead() {
+        return notificationDao.deleteReadByUser(currentUserId());
+    }
+
     private static int currentUserId() {
         return Session.getInstance().requireUser().getId();
     }

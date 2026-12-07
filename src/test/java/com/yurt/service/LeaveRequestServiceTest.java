@@ -105,12 +105,21 @@ class LeaveRequestServiceTest extends DatabaseTest {
         }
 
         @Test
-        @DisplayName("Reddetmek için gerekçe zorunludur; reddedilen talep onaylanamaz")
+        @DisplayName("Ret açıklaması isteğe bağlıdır; boş açıklama kaydedilmez; reddedilen talep onaylanamaz")
         void reject() {
             loginAsStaff();
-            assertThrows(BusinessRuleException.class, () -> service.reject(SEED_PENDING_ZEYNEP, "  "));
-            assertEquals(LeaveStatus.REJECTED, service.reject(SEED_PENDING_ZEYNEP, "Sınav haftası").getStatus());
+            LeaveRequest rejected = service.reject(SEED_PENDING_ZEYNEP, "  ");
+            assertEquals(LeaveStatus.REJECTED, rejected.getStatus());
+            assertNull(rejected.getReviewNote());
             assertThrows(InvalidStateTransitionException.class, () -> service.approve(SEED_PENDING_ZEYNEP, null));
+            assertThrows(InvalidStateTransitionException.class, () -> service.reject(SEED_PENDING_ZEYNEP, "Sınav haftası"));
+        }
+
+        @Test
+        @DisplayName("Ret açıklaması yazılırsa kaydedilir ve öğrenciye iletilir")
+        void rejectWithNote() {
+            loginAsStaff();
+            assertEquals("Sınav haftası", service.reject(SEED_PENDING_ZEYNEP, "Sınav haftası").getReviewNote());
         }
 
         @Test
@@ -217,6 +226,35 @@ class LeaveRequestServiceTest extends DatabaseTest {
             assertThrows(IllegalStateException.class,
                     () -> failing.createRequest(base, base.plusDays(1), "Antalya", "Tatil"));
             assertEquals(before, service.getMyRequests().size());
+        }
+    }
+
+    @Nested
+    @DisplayName("Tarih aralığında izinliler")
+    class OnLeaveBetween {
+
+        @Test
+        @DisplayName("Aralıkla en az bir gün çakışan onaylı izinler listelenir; bekleyenler listelenmez")
+        void overlapping() {
+            Integer id = createAsZeynep().getId(); // base .. base+2, bekliyor
+            loginAsStaff();
+            assertTrue(service.getOnLeaveBetween(base, base.plusDays(5)).isEmpty());
+
+            service.approve(id, null);
+            assertEquals(List.of(id), service.getOnLeaveBetween(base.plusDays(2), base.plusDays(5)).stream()
+                    .map(LeaveRequest::getId).toList());
+            assertEquals(List.of(id), service.getOnLeaveBetween(base.minusDays(3), base).stream()
+                    .map(LeaveRequest::getId).toList());
+            assertTrue(service.getOnLeaveBetween(base.plusDays(3), base.plusDays(9)).isEmpty());
+        }
+
+        @Test
+        @DisplayName("Ters tarih aralığı reddedilir; öğrenci bu listeyi göremez")
+        void rules() {
+            loginAsStaff();
+            assertThrows(BusinessRuleException.class, () -> service.getOnLeaveBetween(base, base.minusDays(1)));
+            loginAsStudent("ogrenci1");
+            assertThrows(BusinessRuleException.class, () -> service.getOnLeaveBetween(base, base));
         }
     }
 }

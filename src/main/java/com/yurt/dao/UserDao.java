@@ -21,7 +21,7 @@ public class UserDao extends BaseDao<User> {
 
     private static final String SELECT_BASE = """
             SELECT u.id, u.username, u.password_hash, u.role, u.first_name, u.last_name,
-                   u.email, u.phone, u.is_active, u.created_at,
+                   u.email, u.phone, u.address, u.is_active, u.created_at,
                    s.student_no, s.department, s.class_year, s.gender, s.birth_date,
                    st.employee_no, st.title, st.dormitory_id
             FROM users u
@@ -37,6 +37,22 @@ public class UserDao extends BaseDao<User> {
     /** Giriş işlemi için kullanıcı adına göre arama yapar. */
     public Optional<User> findByUsername(String username) {
         return queryOne(SELECT_BASE + " WHERE u.username = ?", username);
+    }
+
+    /** Giriş için e-posta adresine göre arama (e-postalar küçük harfle saklanır). */
+    public Optional<User> findByEmail(String email) {
+        return queryOne(SELECT_BASE + " WHERE u.email = ?", email.toLowerCase(java.util.Locale.ROOT));
+    }
+
+    /** Giriş için öğrenci numarasına göre arama. */
+    public Optional<User> findByStudentNo(String studentNo) {
+        return queryOne(SELECT_BASE + " WHERE s.student_no = ?", studentNo);
+    }
+
+    /** Kullanıcının kendi güncelleyebildiği iletişim bilgilerini yazar. */
+    public boolean updateContact(int userId, String email, String phone, String address) {
+        return executeUpdate("UPDATE users SET email = ?, phone = ?, address = ? WHERE id = ?",
+                email, phone, address, userId) > 0;
     }
 
     @Override
@@ -76,15 +92,26 @@ public class UserDao extends BaseDao<User> {
                 .toList();
     }
 
+    /** Odada aktif olarak kalan öğrenciler; verilen öğrenci hariç (oda arkadaşları). */
+    public List<Student> findRoommates(int roomId, int excludeStudentId) {
+        return queryList(SELECT_BASE + """
+                 JOIN placements p ON p.student_id = u.id AND p.status = 'ACTIVE'
+                 WHERE p.room_id = ? AND u.id <> ?
+                 ORDER BY u.first_name, u.last_name
+                """, roomId, excludeStudentId).stream()
+                .map(Student.class::cast)
+                .toList();
+    }
+
     @Override
     public User insert(User user) {
         return inTransaction(() -> {
             int id = executeInsert("""
-                    INSERT INTO users (username, password_hash, role, first_name, last_name, email, phone, is_active)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    INSERT INTO users (username, password_hash, role, first_name, last_name, email, phone, address, is_active)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     user.getUsername(), user.getPasswordHash(), user.getRole(), user.getFirstName(),
-                    user.getLastName(), user.getEmail(), user.getPhone(), user.isActive());
+                    user.getLastName(), user.getEmail(), user.getPhone(), user.getAddress(), user.isActive());
             user.setId(id);
 
             switch (user) {
@@ -110,11 +137,11 @@ public class UserDao extends BaseDao<User> {
         return inTransaction(() -> {
             int rows = executeUpdate("""
                     UPDATE users SET username = ?, password_hash = ?, first_name = ?, last_name = ?,
-                                     email = ?, phone = ?, is_active = ?
+                                     email = ?, phone = ?, address = ?, is_active = ?
                     WHERE id = ?
                     """,
                     user.getUsername(), user.getPasswordHash(), user.getFirstName(), user.getLastName(),
-                    user.getEmail(), user.getPhone(), user.isActive(), user.getId());
+                    user.getEmail(), user.getPhone(), user.getAddress(), user.isActive(), user.getId());
 
             switch (user) {
                 case Student s -> executeUpdate("""
@@ -152,6 +179,7 @@ public class UserDao extends BaseDao<User> {
         user.setLastName(rs.getString("last_name"));
         user.setEmail(rs.getString("email"));
         user.setPhone(rs.getString("phone"));
+        user.setAddress(rs.getString("address"));
         user.setActive(rs.getBoolean("is_active"));
         Timestamp createdAt = rs.getTimestamp("created_at");
         user.setCreatedAt(createdAt != null ? createdAt.toLocalDateTime() : null);

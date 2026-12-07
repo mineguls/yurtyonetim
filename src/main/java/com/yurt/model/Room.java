@@ -13,6 +13,8 @@ public class Room {
     private int floor;
     private int capacity;
     private RoomStatus status = RoomStatus.AVAILABLE;
+    /** Serbest metin özellikler (örn. "Balkonlu, Banyolu"); yoksa null. */
+    private String features;
 
     // --- Sorgudan gelen yardımcı alanlar ---
     private String dormitoryName;
@@ -51,6 +53,9 @@ public class Room {
 
     public RoomStatus getStatus() { return status; }
     public void setStatus(RoomStatus status) { this.status = status; }
+
+    public String getFeatures() { return features; }
+    public void setFeatures(String features) { this.features = features; }
 
     public String getDormitoryName() { return dormitoryName; }
     public void setDormitoryName(String dormitoryName) { this.dormitoryName = dormitoryName; }

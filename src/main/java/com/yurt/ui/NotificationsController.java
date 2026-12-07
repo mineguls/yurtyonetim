@@ -15,6 +15,7 @@ public class NotificationsController {
 
     @FXML private ListView<Notification> notificationList;
     @FXML private Button markAllButton;
+    @FXML private Button deleteButton;
 
     private final NotificationService notificationService = new NotificationService();
 
@@ -34,7 +35,21 @@ public class NotificationsController {
             }
         });
 
+        deleteButton.disableProperty().bind(notificationList.getSelectionModel().selectedItemProperty().isNull());
         onRefresh();
+    }
+
+    @FXML
+    private void onDelete() {
+        Notification n = notificationList.getSelectionModel().getSelectedItem();
+        if (n == null || !Dialogs.confirm("'" + n.getTitle() + "' bildirimi silinsin mi?")) return;
+        UiTasks.runVoid(() -> notificationService.delete(n.getId()), this::onRefresh);
+    }
+
+    @FXML
+    private void onDeleteRead() {
+        if (!Dialogs.confirm("Okunmuş tüm bildirimleriniz silinsin mi?")) return;
+        UiTasks.run(notificationService::deleteAllRead, count -> onRefresh());
     }
 
     @FXML

@@ -2,6 +2,7 @@
 
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
@@ -22,6 +23,17 @@
         <Button text="Yenile" onAction="#onRefresh"/>
     </HBox>
 
+    <!-- Tarih aralığında izinli öğrenciler (onaylı izni aralıkla en az bir gün çakışanlar) -->
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="Tarih aralığında izinli öğrenciler:"/>
+        <DatePicker fx:id="fromPicker" promptText="Başlangıç" prefWidth="130"/>
+        <Label text="-"/>
+        <DatePicker fx:id="toPicker" promptText="Bitiş" prefWidth="130"/>
+        <Button text="Listele" onAction="#onListOnLeave"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="modeLabel" styleClass="muted"/>
+    </HBox>
+
     <TableView fx:id="requestTable" VBox.vgrow="ALWAYS">
         <columns>
             <TableColumn fx:id="studentNoColumn" text="Öğrenci No" prefWidth="90"/>
@@ -32,13 +44,13 @@
             <TableColumn fx:id="statusColumn" text="Durum" prefWidth="95"/>
             <TableColumn fx:id="reviewerColumn" text="Değerlendiren" prefWidth="120"/>
         </columns>
-        <placeholder><Label text="Bu durumda izin talebi yok."/></placeholder>
+        <placeholder><Label text="Gösterilecek izin talebi yok."/></placeholder>
     </TableView>
 
     <!-- Seçili talep ve değerlendirme -->
     <VBox styleClass="info-card" spacing="8" minHeight="-Infinity">
         <Label fx:id="detailLabel" text="Değerlendirmek için listeden bir talep seçin." wrapText="true" minHeight="-Infinity"/>
-        <TextArea fx:id="noteArea" promptText="Değerlendirme notu (reddederken zorunlu)" prefRowCount="2" wrapText="true"/>
+        <TextArea fx:id="noteArea" promptText="Karar açıklaması (isteğe bağlı; öğrenciye iletilir)" prefRowCount="2" wrapText="true"/>
         <HBox spacing="10" alignment="CENTER_RIGHT">
             <Button fx:id="rejectButton" text="Reddet" onAction="#onReject" styleClass="danger-button"/>
             <Button fx:id="approveButton" text="Onayla" onAction="#onApprove" styleClass="success-button"/>

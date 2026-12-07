@@ -1,14 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.VBox?>
 
-<!-- Öğrenci paneli: Odam görünümü -->
+<!-- Öğrenci paneli: Odam görünümü (oda bilgileri + oda arkadaşları) -->
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.yurt.ui.StudentRoomController" spacing="12">
     <Label text="Odam" styleClass="section-title"/>
-    <VBox styleClass="info-card" spacing="6" maxWidth="480">
+    <VBox styleClass="info-card" spacing="6" maxWidth="560">
         <Label fx:id="roomLabel" text="Yükleniyor..." styleClass="info-card-value"/>
-        <Label fx:id="roomDetailLabel" styleClass="muted"/>
+        <Label fx:id="roomDetailLabel" styleClass="muted" wrapText="true"/>
+    </VBox>
+
+    <VBox fx:id="roommatesBox" spacing="8" VBox.vgrow="ALWAYS" maxWidth="560">
+        <Label text="Oda Arkadaşlarım" styleClass="section-title"/>
+        <Label text="Gizlilik nedeniyle yalnızca ad soyad, bölüm ve sınıf bilgisi gösterilir." styleClass="muted"/>
+        <TableView fx:id="roommateTable" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="nameColumn" text="Ad Soyad" prefWidth="180"/>
+                <TableColumn fx:id="departmentColumn" text="Bölüm" prefWidth="220"/>
+                <TableColumn fx:id="classColumn" text="Sınıf" prefWidth="60"/>
+            </columns>
+            <placeholder><Label text="Odada şu an sizden başka öğrenci yok."/></placeholder>
+        </TableView>
     </VBox>
 </VBox>

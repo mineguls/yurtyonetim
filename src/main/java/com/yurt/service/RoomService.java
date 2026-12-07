@@ -17,6 +17,7 @@ public class RoomService {
 
     public static final int MIN_CAPACITY = 1;
     public static final int MAX_CAPACITY = 8;
+    public static final int MAX_FEATURES_LENGTH = 255;
 
     private static final Map<String, String> CONSTRAINTS = Map.of(
             "uq_rooms_dorm_number", "Bu binada aynı numaralı bir oda zaten var.",
@@ -38,6 +39,7 @@ public class RoomService {
 
     /** dormitoryId null ise tüm binaların odalarını döndürür. */
     public List<Room> getRooms(Integer dormitoryId) {
+        Authorization.requireStaff();
         return dormitoryId == null ? roomDao.findAll() : roomDao.findByDormitory(dormitoryId);
     }
 
@@ -145,6 +147,10 @@ public class RoomService {
         if (r.getCapacity() < MIN_CAPACITY || r.getCapacity() > MAX_CAPACITY) {
             throw new BusinessRuleException("Kapasite " + MIN_CAPACITY + " ile " + MAX_CAPACITY + " arasında olmalıdır.");
         }
+        if (r.getFeatures() != null && r.getFeatures().trim().length() > MAX_FEATURES_LENGTH) {
+            throw new BusinessRuleException("Özellikler en fazla " + MAX_FEATURES_LENGTH + " karakter olabilir.");
+        }
+        r.setFeatures(r.getFeatures() == null || r.getFeatures().isBlank() ? null : r.getFeatures().trim());
     }
 
     private static void validateFloor(Room r, Dormitory dorm) {

@@ -48,6 +48,14 @@ public class LeaveRequestDao extends BaseDao<LeaveRequest> {
         return queryList(SELECT_BASE + " WHERE lr.status = ?" + ORDER, status);
     }
 
+    /** Onaylı izni verilen tarih aralığıyla (en az bir gün) çakışan talepler; başlangıç tarihine göre sıralı. */
+    public List<LeaveRequest> findApprovedOverlapping(LocalDate from, LocalDate to) {
+        return queryList(SELECT_BASE + """
+                 WHERE lr.status = 'APPROVED' AND lr.start_date <= ? AND lr.end_date >= ?
+                 ORDER BY lr.start_date, student_name
+                """, to, from);
+    }
+
     /** Verilen gün izinli olan (onaylı izni o günü kapsayan) öğrenci sayısı. */
     public int countOnLeave(LocalDate day) {
         return queryInt("""

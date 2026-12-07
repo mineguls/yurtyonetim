@@ -45,6 +45,15 @@ public class NotificationDao extends BaseDao<Notification> {
         return executeUpdate("UPDATE notifications SET is_read = TRUE WHERE user_id = ? AND is_read = FALSE", userId);
     }
 
+    /** Bildirimi siler; userId kontrolü başkasının bildiriminin silinmesini engeller. */
+    public boolean deleteOwn(int notificationId, int userId) {
+        return executeUpdate("DELETE FROM notifications WHERE id = ? AND user_id = ?", notificationId, userId) > 0;
+    }
+
+    public int deleteReadByUser(int userId) {
+        return executeUpdate("DELETE FROM notifications WHERE user_id = ? AND is_read = TRUE", userId);
+    }
+
     @Override
     public Notification insert(Notification n) {
         int id = executeInsert("INSERT INTO notifications (user_id, title, message, is_read) VALUES (?, ?, ?, ?)",
