@@ -9,9 +9,7 @@ izin taleplerini tek bir sistem üzerinden, rol bazlı yetkilendirme ve tutarlı
 
 | Ad Soyad | Rol | GitHub |
 |---|---|---|
-| _(Mine Gül Yektaş)_ | Geliştirici | [@mineguls](https://github.com/mineguls) |
-
-
+| Mine Gül Yektaş | Geliştirici | [@mineguls](https://github.com/mineguls) |
 
 ## Teknolojiler
 
