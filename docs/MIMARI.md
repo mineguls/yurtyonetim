@@ -272,7 +272,7 @@ classDiagram
 
     User <|-- Student
     User <|-- Staff
-    Dormitory "1" *-- "0..*" Room : içerir
+    Dormitory "1" o-- "0..*" Room : içerir
     Room "1" o-- "0..*" Placement : yerleşimler
     Student "1" -- "0..*" Placement : kalır
     Student "1" -- "0..*" LeaveRequest : oluşturur
