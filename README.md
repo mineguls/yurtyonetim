@@ -10,8 +10,8 @@ izin taleplerini tek bir sistem üzerinden, rol bazlı yetkilendirme ve tutarlı
 | Ad Soyad | Rol | GitHub |
 |---|---|---|
 | Mine Gül Yektaş | Geliştirici | [@mineguls](https://github.com/mineguls) |
-| Nazlı Palabıyık |             | [@NazliPalabiyik](https://github.com/NazliPalabiyik) |
-| Mesude Karataş |             |  |
+| Nazlı Palabıyık | Geliştirici | [@NazliPalabiyik](https://github.com/NazliPalabiyik) |
+| Mesude Karataş | Geliştirici |  |
 
 ## Teknolojiler
 
