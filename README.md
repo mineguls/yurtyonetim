@@ -54,6 +54,9 @@ Katmanlar: `ui → service → dao → veritabanı`. Arayüz doğrudan DAO veya 
 Soyut sınıflar: `User` (→ `Student`, `Staff`), `BaseDao<T>` (→ 6 DAO), `UserFactory` (→ `StudentFactory`, `StaffFactory`),
 `HomeController` (→ `StudentHomeController`, `StaffHomeController`).
 
+**UML ve tasarım deseni dokümantasyonu (PDF):** 
+[Yurt_Yonetim_UML_Dokumantasyon1.pdf](Yurt_Yonetim_UML_Dokumantasyon1.pdf)
+
 Ayrıntılı mimari belgesi (Use-Case, katman, sınıf, desen, sequence ve ER diyagramları): **[docs/MIMARI.md](docs/MIMARI.md)**.
 Diyagramları tarayıcıda görmek / PDF olarak yazdırmak için `docs/diyagramlar.html` dosyasını açın.
 
